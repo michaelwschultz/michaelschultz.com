@@ -16,10 +16,10 @@
 
 <div class="relative overflow-x-clip">
 	<div
-		class="absolute -left-60 top-20 h-[380px] w-[380px] animate-blob rounded-full bg-[#E2EFB0] opacity-5 blur-3xl"
+		class="absolute -left-60 top-20 h-95 w-95 animate-blob rounded-full bg-[#E2EFB0] opacity-5 blur-3xl"
 	></div>
 	<div
-		class="absolute -right-20 top-60 h-[380px] w-[380px] animate-blob rounded-full bg-[#B9FF46] opacity-5 blur-3xl"
+		class="absolute -right-20 top-60 h-95 w-95 animate-blob rounded-full bg-[#B9FF46] opacity-5 blur-3xl"
 	></div>
 
 	<Hero />

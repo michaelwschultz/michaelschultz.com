@@ -22,19 +22,19 @@
 
 	<div class="prose prose-lg max-w-none py-10 dark:prose-invert">
 		<p>
-			I left the tech industry a while back and I am not looking to go back. I am still figuring
-			out what my next chapter will be, and I plan on documenting part of that journey here.
+			I stepped away from the tech industry a while back. I'm still figuring out what my next
+			chapter will look like, and I plan on documenting part of that journey here.
 		</p>
 		<p>
-			I am not proud of the work I did in tech anymore. I have come to question whether the
-			industry is a net good at all. I absolutely think workers should unionize (including tech),
-			and I think executive pay should be slashed to be more inline with workers. Not only because
-			it's unfair and creates an imbalance of power in the world, but because it makes better
+			My view of the industry has shifted over time. Tech has done real harm alongside real
+			utility — surveillance, inequality, and extractive business models among them — and I don't
+			think we should look away from that. I believe workers should unionize (including in tech),
+			and that executive pay should be brought more in line with what workers earn. Not only
+			because it's fairer and reduces concentrated power, but because it tends to make better
 			businesses.
 		</p>
 		<p>
-			The roles below are here only as a record of where I spent those years—not as something I am
-			promoting or hoping to repeat.
+			The roles below are a record of where I spent those years.
 		</p>
 	</div>
 
@@ -51,6 +51,11 @@
 						</a>
 					{:else}
 						{job.title}
+					{/if}
+					{#if job.description}
+						<span class="text-xs text-gray-400 dark:text-gray-500">
+							— {job.description}
+						</span>
 					{/if}
 				</li>
 			{/each}
