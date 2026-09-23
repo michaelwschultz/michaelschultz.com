@@ -20,7 +20,10 @@
 				<div class="space-y-6">
 					<div>
 						<h2 class="text-2xl font-bold leading-8 tracking-tight">
-							<a href="/thoughts/{post.slug}" class="text-gray-900 dark:text-gray-100">
+							<a
+								href="/thoughts/{post.slug}"
+								class="text-gray-900 transition-colors duration-200 hover:text-primary-500 dark:text-gray-100 dark:hover:text-primary-400"
+							>
 								{post.title}
 							</a>
 						</h2>

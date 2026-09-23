@@ -59,7 +59,7 @@
 		{#if href}
 			<a
 				href={href}
-				class="inline-block rounded px-4 py-2 text-center text-sm font-medium text-white {buttonColor}"
+				class="inline-block rounded px-4 py-2 text-center text-sm font-medium text-white transition-colors duration-200 active:translate-y-px {buttonColor}"
 			>
 				{buttonText}
 			</a>

@@ -5,8 +5,9 @@
 	import { site } from '$lib/config/site';
 	import { getPublishedPosts } from '$lib/content/posts';
 
-	const posts = getPublishedPosts().slice(0, 2);
+	const posts = getPublishedPosts();
 	const MAX_DISPLAY = 2;
+	const latest = posts.slice(0, MAX_DISPLAY);
 </script>
 
 <svelte:head>
@@ -115,19 +116,19 @@
 			{#if posts.length === 0}
 				<li class="py-12">No posts found.</li>
 			{:else}
-				{#each posts as post (post.slug)}
+				{#each latest as post (post.slug)}
 					<PostListItem {post} />
 				{/each}
 			{/if}
 		</ul>
 	</div>
-	{#if getPublishedPosts().length > MAX_DISPLAY}
+	{#if posts.length > MAX_DISPLAY}
 		<div class="flex justify-end text-base font-medium leading-6">
 			<a
 				href="/thoughts"
-				class="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
+				class="text-primary-500 transition-colors duration-200 hover:text-primary-600 dark:hover:text-primary-400"
 			>
-				All Posts →
+				All posts →
 			</a>
 		</div>
 	{/if}
