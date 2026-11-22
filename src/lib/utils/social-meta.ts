@@ -11,13 +11,18 @@ export type SocialMeta = {
 	publishedTime?: string;
 };
 
-const routeTitles: Record<string, string> = {
-	'/work': 'Work',
-	'/thoughts': 'Thoughts',
-	'/thoughts/latest': 'Latest',
-	'/thoughts/tags': 'Tags',
-	'/games': 'Games',
-	'/listening': 'Listening'
+const routeMeta: Record<string, { title: string; description?: string }> = {
+	'/work': { title: 'Work' },
+	'/contracting': {
+		title: 'Contracting',
+		description:
+			'Custom workflows, internal tools, and software systems designed and built for non-profits and businesses.'
+	},
+	'/thoughts': { title: 'Thoughts' },
+	'/thoughts/latest': { title: 'Latest' },
+	'/thoughts/tags': { title: 'Tags' },
+	'/games': { title: 'Games' },
+	'/listening': { title: 'Listening' }
 };
 
 /** Normalize pathname to a canonical path without trailing slash (except `/`). */
@@ -67,11 +72,12 @@ export function getPageSocialMeta(page: Page): SocialMeta {
 		};
 	}
 
-	const sectionTitle = routeTitles[path];
-	if (sectionTitle) {
+	const sectionMeta = routeMeta[path];
+	if (sectionMeta) {
 		return {
 			...defaultMeta,
-			title: `${sectionTitle} | ${site.title}`,
+			title: `${sectionMeta.title} | ${site.title}`,
+			description: sectionMeta.description ?? defaultMeta.description,
 			url: absoluteUrl(path)
 		};
 	}
