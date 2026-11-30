@@ -61,6 +61,15 @@
 			<div bind:this={readerRoot} class="thought-reader-root">
 				<header class="pt-6 xl:pb-6">
 					<div class="space-y-1 text-center">
+						{#if post.draft}
+							<div class="pb-2" data-reader-skip>
+								<span
+									class="inline-block rounded border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300"
+								>
+									Draft — visible in dev only
+								</span>
+							</div>
+						{/if}
 						<h1
 							class="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-5xl md:leading-14"
 						>

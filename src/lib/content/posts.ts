@@ -1,3 +1,4 @@
+import { dev } from '$app/environment';
 import { slug as slugify } from 'github-slugger';
 import { normalizeHeroPath } from './hero';
 import { parseFrontmatter } from './parse-frontmatter';
@@ -50,7 +51,7 @@ export function getAllPosts(): PostListItem[] {
 }
 
 export function getPublishedPosts(): PostListItem[] {
-	return sortPosts(getAllPosts().filter((p) => !p.draft));
+	return sortPosts(getAllPosts().filter((p) => !p.draft || dev));
 }
 
 export function sortPosts(posts: PostListItem[]): PostListItem[] {

@@ -26,6 +26,13 @@
 							>
 								{post.title}
 							</a>
+							{#if post.draft}
+								<span
+									class="ml-2 inline-block rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300"
+								>
+									Draft
+								</span>
+							{/if}
 						</h2>
 						<div class="flex flex-wrap">
 							{#each post.tags as tag}
