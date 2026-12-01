@@ -121,13 +121,17 @@
 	$effect(() => {
 		if (!browser || !imageEl || !prepared) return;
 
-		const onImageLoad = () => scheduleLayout();
-		imageEl.addEventListener('load', onImageLoad);
+		const onImageReady = () => scheduleLayout();
+		imageEl.addEventListener('load', onImageReady);
+		imageEl.addEventListener('animationend', onImageReady);
 		if (imageEl.complete) {
 			scheduleLayout();
 		}
 
-		return () => imageEl.removeEventListener('load', onImageLoad);
+		return () => {
+			imageEl.removeEventListener('load', onImageReady);
+			imageEl.removeEventListener('animationend', onImageReady);
+		};
 	});
 </script>
 
@@ -168,7 +172,7 @@
 
 	.hero-intro-fallback {
 		margin: 0;
-		color: #042c0e;
+		color: #031d09;
 	}
 
 	.hero-intro-body {
@@ -189,14 +193,11 @@
 		display: inline-block;
 		white-space: pre;
 		font: 400 16px/1 'Space Grotesk', sans-serif;
-		color: #042c0e;
+		color: #031d09;
 		vertical-align: baseline;
 	}
 
 	:global(.hero-frag--highlight) {
 		font-weight: 600;
-		background: color-mix(in srgb, #dbe8a8 55%, transparent);
-		padding-inline: 0.2em;
-		border-radius: 0.2rem;
 	}
 </style>

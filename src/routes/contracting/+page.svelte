@@ -11,6 +11,7 @@
 		Workflow
 	} from '@lucide/svelte';
 	import CaseStudyCard from '$lib/components/CaseStudyCard.svelte';
+	import ConvergingWorkflowsShader from '$lib/components/shaders/ConvergingWorkflowsShader.svelte';
 	import { author } from '$lib/config/author';
 	import { site } from '$lib/config/site';
 	import {
@@ -64,14 +65,9 @@
 	<meta name="description" content={contractingMeta.description} />
 </svelte:head>
 
-<!-- Keep out of Pagefind search until linked publicly -->
-<div class="relative overflow-x-clip pb-8" data-pagefind-ignore="all">
+<div class="relative overflow-x-clip pb-8">
 	<div
 		class="pointer-events-none absolute -left-56 top-10 h-96 w-96 rounded-full bg-[#E2EFB0] opacity-[0.04] blur-3xl"
-		aria-hidden="true"
-	></div>
-	<div
-		class="pointer-events-none absolute -right-32 top-80 h-96 w-96 rounded-full bg-[#B9FF46] opacity-[0.04] blur-3xl"
 		aria-hidden="true"
 	></div>
 
@@ -114,11 +110,11 @@
 			>
 				<div class="flex items-center gap-4">
 					<img
-						src={author.avatar}
+						src={contractingMeta.portrait}
 						alt={author.name}
 						width="72"
 						height="72"
-						class="h-18 w-18 shrink-0 rounded-md border border-white/15 object-cover"
+						class="h-18 w-18 shrink-0 rounded-md border border-white/15 object-cover object-center"
 					/>
 					<div>
 						<p class="text-lg font-bold tracking-tight text-gray-100">{author.name}</p>
@@ -306,9 +302,16 @@
 	<!-- Section 6: Closing CTA Banner -->
 	<section class="pt-6">
 		<div
-			class="rounded-md border border-[#6D962A]/50 bg-gradient-to-br from-[#122B14] via-[#081C0D] to-[#041007] p-8 sm:p-10 md:p-12"
+			class="relative overflow-hidden rounded-md border border-[#6D962A]/50 bg-gradient-to-br from-[#122B14] via-[#081C0D] to-[#041007] p-8 sm:p-10 md:p-12"
 		>
-			<div class="max-w-2xl space-y-5">
+			<ConvergingWorkflowsShader
+				class="pointer-events-none absolute inset-0 h-full w-full opacity-45 sm:opacity-65 md:opacity-95"
+			/>
+			<div
+				class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#041007]/95 via-[#041007]/85 via-55% to-[#041007]/25 md:from-[#041007]/95 md:via-[#041007]/75 md:via-50% md:to-transparent"
+				aria-hidden="true"
+			></div>
+			<div class="relative z-10 max-w-lg space-y-5">
 				<p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary-400">
 					Available for select projects
 				</p>

@@ -34,6 +34,11 @@
 			businesses.
 		</p>
 		<p>
+			Right now I'm also taking on select independent design and engineering engagements—helping
+			non-profits and businesses build custom tools and workflows.
+			<a href="/contracting">See contracting details →</a>
+		</p>
+		<p>
 			The roles below are a record of where I spent those years.
 		</p>
 	</div>

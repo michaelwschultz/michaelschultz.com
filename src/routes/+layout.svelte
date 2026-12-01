@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount } from 'svelte';
+	import { dev } from '$app/environment';
 	import { configure } from 'onedollarstats';
 	import { page } from '$app/state';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
@@ -13,12 +14,15 @@
 	let { children } = $props();
 
 	onMount(() => {
+		const debugAnalytics = dev && import.meta.env.VITE_ONEDOLLARSTATS_DEBUG === 'true';
+		if (dev && !debugAnalytics) return;
+
 		configure({
-			collectorUrl: "https://collector.onedollarstats.com/events",
-			hostname: "michaelschultz.com",
+			collectorUrl: 'https://collector.onedollarstats.com/events',
+			hostname: 'michaelschultz.com',
 			autocollect: true, // automatically tracks pageviews & clicks
 			hashRouting: false, // track SPA hash route changes
-			devmode: process.env.NODE_ENV !== "production",
+			devmode: debugAnalytics
 		});
 	});
 

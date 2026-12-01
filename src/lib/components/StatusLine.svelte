@@ -20,7 +20,7 @@
 </script>
 
 {#if status}
-	<p class="fade-in-down mt-4 text-sm text-[#042C0E] opacity-0">
+	<p class="fade-in-subtle mt-4 text-sm text-[#031D09] opacity-0">
 		<span class="font-semibold">Now:</span>
 		{status.text}
 	</p>

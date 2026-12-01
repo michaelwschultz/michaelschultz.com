@@ -63,7 +63,8 @@ export const contractingMeta = {
 	description:
 		'Custom workflows, internal tools, and software systems designed and built for non-profits and businesses.',
 	contactSubject: 'Contracting inquiry',
-	primaryCtaLabel: 'Start a conversation'
+	primaryCtaLabel: 'Start a conversation',
+	portrait: '/static/images/contracting/michael-portrait.jpg'
 } as const;
 
 export const featuredCaseStudies: CaseStudy[] = [

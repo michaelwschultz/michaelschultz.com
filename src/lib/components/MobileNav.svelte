@@ -25,8 +25,22 @@
 	}
 </script>
 
-<button type="button" aria-label="Toggle Menu" onclick={toggle} class="sm:hidden">
-	<Menu class="h-8 w-8 text-gray-900 dark:text-gray-100" aria-hidden="true" />
+<svelte:window
+	onkeydown={(event) => {
+		if (open && event.key === 'Escape') {
+			close();
+		}
+	}}
+/>
+
+<button
+	type="button"
+	aria-label="Toggle Menu"
+	aria-expanded={open}
+	onclick={toggle}
+	class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-gray-900 transition-colors duration-200 hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-gray-100 dark:hover:text-primary-400 sm:hidden"
+>
+	<Menu class="h-7 w-7" aria-hidden="true" />
 </button>
 
 <div
@@ -36,25 +50,30 @@
 	aria-hidden={!open}
 	inert={!open}
 >
-	<div class="flex justify-end">
-		<button type="button" class="mr-8 mt-11 h-8 w-8" aria-label="Close Menu" onclick={close}>
-			<X class="h-8 w-8 text-gray-900 dark:text-gray-100" aria-hidden="true" />
+	<div class="flex justify-end px-6 pt-8">
+		<button
+			type="button"
+			class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-gray-900 transition-colors duration-200 hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-gray-100 dark:hover:text-primary-400"
+			aria-label="Close Menu"
+			onclick={close}
+		>
+			<X class="h-7 w-7" aria-hidden="true" />
 		</button>
 	</div>
-	<nav class="fixed mt-8 h-full">
+	<nav aria-label="Mobile" class="mt-6 flex flex-col px-6">
 		{#each navLinks as link}
-			<div class="px-12 py-4">
-				<a
-					href={link.href}
-					aria-current={isActive(link.href) ? 'page' : undefined}
-					class="text-2xl font-bold tracking-widest {isActive(link.href)
-						? 'text-primary-500 dark:text-primary-400'
-						: 'text-gray-900 dark:text-gray-100'}"
-					onclick={close}
-				>
-					{link.title}
-				</a>
-			</div>
+			<a
+				href={link.href}
+				aria-current={isActive(link.href) ? 'page' : undefined}
+				class="rounded-md px-6 py-4 text-2xl font-bold tracking-widest transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 {isActive(
+					link.href
+				)
+					? 'text-primary-500 dark:text-primary-400'
+					: 'text-gray-900 hover:text-primary-500 dark:text-gray-100 dark:hover:text-primary-400'}"
+				onclick={close}
+			>
+				{link.title}
+			</a>
 		{/each}
 	</nav>
 </div>

@@ -4,7 +4,13 @@
 	import type { PostListItem } from '$lib/content/types';
 	import { formatDate } from '$lib/utils/format';
 
-	let { post }: { post: PostListItem } = $props();
+	let {
+		post,
+		headingLevel = 'h2'
+	}: {
+		post: PostListItem;
+		headingLevel?: 'h2' | 'h3';
+	} = $props();
 </script>
 
 <li class="py-12">
@@ -17,12 +23,12 @@
 				</dd>
 			</dl>
 			<div class="space-y-5 xl:col-span-3">
-				<div class="space-y-6">
+				<div class="space-y-4">
 					<div>
-						<h2 class="text-2xl font-bold leading-8 tracking-tight">
+						<svelte:element this={headingLevel} class="text-2xl font-bold leading-8 tracking-tight">
 							<a
 								href="/thoughts/{post.slug}"
-								class="text-gray-900 transition-colors duration-200 hover:text-primary-500 dark:text-gray-100 dark:hover:text-primary-400"
+								class="rounded-sm text-gray-900 transition-colors duration-200 hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-gray-100 dark:hover:text-primary-400"
 							>
 								{post.title}
 							</a>
@@ -33,12 +39,14 @@
 									Draft
 								</span>
 							{/if}
-						</h2>
-						<div class="flex flex-wrap">
-							{#each post.tags as tag}
-								<Tag text={tag} />
-							{/each}
-						</div>
+						</svelte:element>
+						{#if post.tags.length > 0}
+							<div class="mt-2.5 flex flex-wrap gap-2">
+								{#each post.tags as tag}
+									<Tag text={tag} />
+								{/each}
+							</div>
+						{/if}
 					</div>
 					{#if post.summary}
 						<div class="prose max-w-none text-gray-500 dark:text-gray-400">
@@ -49,7 +57,8 @@
 				<div class="text-base font-medium leading-6">
 					<a
 						href="/thoughts/{post.slug}"
-						class="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
+						aria-label="Read more: {post.title}"
+						class="-my-2 inline-flex min-h-11 items-center rounded-sm text-primary-500 transition-colors duration-200 hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:hover:text-primary-400"
 					>
 						Read more →
 					</a>

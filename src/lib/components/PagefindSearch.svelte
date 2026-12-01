@@ -43,6 +43,22 @@
 		if (!modal) return;
 		return attachCloseOnResultNavigate(modal);
 	});
+
+	$effect(() => {
+		if (!browser) return;
+
+		const onKeydown = (event: KeyboardEvent) => {
+			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+				event.preventDefault();
+				if (ready && modal) {
+					modal.open();
+				}
+			}
+		};
+
+		window.addEventListener('keydown', onKeydown);
+		return () => window.removeEventListener('keydown', onKeydown);
+	});
 </script>
 
 {#if ready}

@@ -20,9 +20,9 @@
 			Games I've built with Rat Race Studio
 		</p>
 	</div>
-	<div class="container py-12">
-		<div class="-m-4 flex flex-wrap">
-			{#each games as game}
+	<div class="py-12">
+		<div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+			{#each games as game (game.title)}
 				<GameCard {game} />
 			{/each}
 		</div>

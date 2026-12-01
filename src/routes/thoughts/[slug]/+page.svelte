@@ -75,7 +75,7 @@
 						>
 							{post.title}
 						</h1>
-						<div class="flex flex-wrap justify-center pt-4" data-reader-skip>
+						<div class="flex flex-wrap justify-center gap-2 pt-4" data-reader-skip>
 							{#each post.tags as tag}
 								<Tag text={tag} />
 							{/each}
