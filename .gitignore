@@ -3,6 +3,7 @@ node_modules
 /build
 /.svelte-kit
 /data
+/temp
 .env
 .env.*
 !.env.example
