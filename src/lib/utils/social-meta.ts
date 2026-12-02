@@ -43,7 +43,7 @@ export function absoluteImageUrl(imagePath: string): string {
 export function getPageSocialMeta(page: Page): SocialMeta {
 	const path = canonicalPath(page.url.pathname);
 	const defaultMeta: SocialMeta = {
-		title: site.title,
+		title: site.homeTitle,
 		description: site.description,
 		image: site.socialBanner,
 		url: absoluteUrl(path),

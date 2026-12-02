@@ -15,7 +15,7 @@
 </script>
 
 <svelte:head>
-	<title>{site.title}</title>
+	<title>{site.homeTitle}</title>
 	<meta name="description" content={site.description} />
 </svelte:head>
 

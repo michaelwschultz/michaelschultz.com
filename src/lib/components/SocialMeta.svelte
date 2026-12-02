@@ -19,8 +19,8 @@
 	<meta property="og:image" content={imageUrl} />
 	<meta property="og:image:alt" content={meta.title} />
 	{#if isDefaultImage}
-		<meta property="og:image:width" content="1600" />
-		<meta property="og:image:height" content="900" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
 	{/if}
 	{#if meta.publishedTime}
 		<meta property="article:published_time" content={meta.publishedTime} />
