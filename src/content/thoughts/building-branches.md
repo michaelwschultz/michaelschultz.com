@@ -1,69 +1,78 @@
 ---
-title: 'Branches: A Political Skill Tree Backed by Real Senate Votes'
-date: '2026-11-30'
+title: 'Building Branches: A Political Skill Tree Backed by Real Senate Votes'
+date: '2026-12-08'
 tags:
   - civics
   - politics
   - development
-draft: true
+draft: false
 hero: /static/images/building-branches/hero.jpg
 summary: >-
-  I built Branches, an interactive political skill tree where you spend 100
-  points across real policy trade-offs, uncover your political archetype, and
-  see which U.S. Senators actually vote like you—backed by real roll-call
-  receipts.
+  I built Branches, an independent political skill tree where you spend 100
+  points across real policy trade-offs, get a political archetype, and see how
+  all 100 U.S. Senators actually vote with real roll-call receipts.
 ---
 
-If you want to skip straight to trying it out, you can discover your political archetype right now at [branches.build](https://branches.build). There is no account to create and no login wall—just 100 points and a blank tree.
+## TLDR: go build your tree!
 
-Most political quizzes have always felt a little off to me. You click through a list of loaded prompts, recognize the partisan buzzwords immediately, answer the way you already think of yourself, and get handed a broad label at the end. Even worse, they treat politics like a wish list. You can say you strongly support everything that sounds good without ever giving anything up.
+If you want to skip straight to trying it out, you can spend your 100 points right now at [branches.build](https://branches.build). There's no account to create and no login wall. It's free, independent, and stays private in your browser.
 
-Real governing does not work like that. Every budget, every Senate floor calendar, and every ounce of political capital is finite. Choosing to push hard on one set of priorities means leaving something else on the table. I built **Branches** to bring that sense of trade-off back into how we think about our own political views—and to connect those choices to how U.S. Senators actually vote.
+## Why I built it
 
-## 100 Points, Five Branches, Real Trade-Offs
+Most political quizzes have always felt a little off to me. You click through a list of loaded prompts, spot the partisan buzzwords right away, answer the way you already think of yourself, and get handed a broad label at the end. Not to mention, they treat politics like a wish list. You can mark "strongly agree" on everything that sounds nice without ever having to give anything up.
 
-Branches borrows its core mechanic from RPG skill trees. Instead of a survey, you get **100 points** to spend across five policy areas: **The Economy**, **Civil Rights & Justice**, **Climate & Land**, **America & the World**, and **The Rules**.
+Real governing doesn't work like that. Budgets, Senate floor time, and political capital are all finite. Pushing hard on one priority means leaving something else on the table. And outside of election season, it's surprisingly hard for regular people to keep track of what's actually being voted on or who really aligns with the issues they care about.
 
-Each branch climbs through five tiers, from smaller foundational ideas at 5 points up to big structural bets at 30 points. At every tier, you choose one of three distinct directions—75 policies across the whole tree. Unlocking a higher tier opens up once you have invested in the tier below it, and you are free to mix viewpoints as you climb. You might pick a market-oriented approach at one level and a stronger safety net or stricter guardrail at the next.
+This isn't my first time working in political tech either. Earlier in my career, I worked on **Sidewire**, a political discussion platform for politicians, journalists, and analysts. The goal was to let the public read the kinds of conversations that usually happen behind closed doors. It was a neat idea, and I learned a lot working on it, but one thing always bothered me: regular people didn't really have much of a voice in it.
 
-The catch is scarcity. Buying every policy on the tree would take 400 points, and maxing out a single branch from bottom to top costs 80. You can pour most of your budget into one big vision and only dabble elsewhere, or spread your points more evenly across all five areas. Either way, you have to decide what matters most.
+A while back, the idea for Branches came from video games. If you've played games like *ARC Raiders*, *Path of Exile*, or *CrossCode*, you know how fun it is to plan out a skill tree. You can't take everything. Going deep down one branch means skipping something else, and the choices you make end up saying a lot about how you want to play. I started wondering what it would look like to lay out real U.S. policy ideas the same way, blur the lines between red and blue teams, and tie the whole thing to how senators actually vote.
 
-While you build, there are **no party labels** anywhere on the tree. The policies are written in plain English around real debates happening in Congress, without red or blue cues nudging your instincts. Depending on how you like to browse, you can spend your points on the bird's-eye radial **Canopy** canvas, flip through a quick **Swipe** deck, or move through a classic **Tree** view.
+## 100 points, five branches, and a few tries to get the UI right
+
+In [Branches](https://branches.build), you get **100 points** to spend across five policy areas: The Economy, Civil Rights & Justice, Climate & Land, America & the World, and How Government Works.
+
+Each branch climbs through five tiers, starting with smaller ideas at 5 points and scaling up to much bigger changes at 30 points. At every tier, you pick one of three distinct directions (75 policy ideas across the whole tree). Putting points into one tier unlocks the next ring outward, and you can mix and match viewpoints as you go. Every policy includes plain-English cases for and against it, along with context on why it's on the tree, who's talking about it, and how it polls. There are no party labels anywhere while you're building.
+
+The catch is scarcity. Buying everything on the tree would cost 400 points, and maxing out a single branch from bottom to top takes 80. You can dump most of your budget into one big vision and only dabble elsewhere, or spread your points more evenly across all five areas. Either way, you actually have to decide what matters most to you.
+
+Getting that interaction to feel right took a few attempts. The first version laid out each branch as a vertical column of cards, which worked fine, but felt too much like filling out a long form. Next I tried a swipeable card deck for phones, which was fun, but only seeing one card at a time made it hard to compare competing ideas or see your bigger trade-offs. Putting all five branches onto one interactive radial **Canopy** is where it finally clicked. You can zoom in to read the arguments for and against a single idea, zoom out to see your whole build at once, and watch your priorities take shape outward from the center.
 
 ![the Branches Canopy builder showing a 100-point build across all five policy branches](/static/images/building-branches/builder-canopy.jpg)
 
-## Discovering Your Political Archetype
+## Your archetype and dashboard
 
-Once you have spent at least 70 points (or used your full 100), Branches locks in your build and reveals your **political archetype**.
+Once you've spent at least 70 points (or used all 100), Branches unlocks your personal dashboard and gives you a political archetype.
 
-Your archetype combines two things: where your weighted picks pull on economic and social axes, and which branch you put the most points into. Across nine two-axis profiles and five focus branches, there are **45 distinct archetypes**—names like *The Pocketbook Progressive*, *The Red-Tape Cutter*, *The Green Pragmatist*, *The Privacy Defender*, and *The Civic Pragmatist*. Alongside your archetype card, you get a two-axis compass and a visual snapshot of where your points actually went.
+Your archetype comes from two things: where your weighted picks land on an Economy and Society map, and which of the five branches you put the most points into. Across 9 broad families (like *People First*, *Common Ground*, *Personal Freedom*, and *Watch the Budget*) and five focus branches, there are **45 everyday archetypes** with plain-English titles like *Clean-Future Builder*, *Red-Tape Cutter*, *Privacy Defender*, *Kitchen-Table Fixer*, and *Cost-of-Living Fighter*.
 
-![the political archetype card, two-axis compass, and spending breakdown in Branches](/static/images/building-branches/archetype-reveal.jpg)
+On your dashboard, you also get a 2D Senate constellation compass that plots your build right next to all 100 sitting senators, along with a visual breakdown of where your points went. One of my favorite parts is seeing how different people spend the same 100 points. You can export light or dark share cards, or just copy a link with your exact build encoded right in the URL so a friend can check out your picks and build their own tree to compare.
 
-One of my favorite parts is seeing how different people spend the same 100 points. Your entire build is encoded right into a shareable link (and exportable share cards), so if you send your results to a friend, they can inspect every policy you funded and then build their own tree to compare.
+![the Branches dashboard showing the Clean-Future Builder archetype card, priority tree, 2D Senate compass, top matches, and active bills](/static/images/building-branches/archetype-reveal.jpg)
 
-## Matching Against the Senate—With Receipts
+## Matching against the Senate (with receipts)
 
-After your archetype reveal, Branches compares your build against all **100 sitting U.S. Senators**.
+From there, Branches compares your build against all **100 sitting U.S. Senators**, based on how they actually vote on the Senate floor rather than campaign slogans or party labels.
 
-Each senator's position comes from [Voteview](https://voteview.com/)'s two-axis DW-NOMINATE analysis of the 119th Congress—a map built from how senators actually vote on the floor, not from their party label or campaign slogans. Every policy you funded is weighted by the points you spent on it, so a 30-point centerpiece counts much more toward your match score than a 5-point starting pick.
+Each senator's position comes from [Voteview](https://voteview.com/)'s two-axis DW-NOMINATE analysis of the 119th Congress. Every policy you backed is weighted by how many points you spent on it, so a 30-point centerpiece counts a lot more toward your match score than a 5-point starter pick. You'll see your closest Senate matches, the senator who votes least like you, and if you pick your home state, how your own two senators stack up.
 
-You get your **top three Senate matches** along with the senator who votes **least like you**. Sometimes the results confirm what you expected; pretty often, they surface a senator from a state you barely follow who quietly votes a lot like you do.
+![a senator's receipts page in Branches showing estimated stance bars alongside real 119th Senate Yea and Nay roll-call votes](/static/images/building-branches/senate-matches.jpg)
 
-![the Senate matches and active bills screen in Branches](/static/images/building-branches/senate-matches.jpg)
+I didn't want to ask anyone to just take a percentage at face value, though. If you open any senator's page, you get two views side by side: a big-picture stance bar showing how their overall voting record leans on each idea you backed, and the actual receipts. Those receipts are real 119th Senate Yea/Nay roll-call votes grouped by official [Congress.gov](https://www.congress.gov/) topics, and you can tap any bill to see how all 100 senators voted on it.
 
-Just as important, Branches does not ask you to take a percentage at face value. Open any senator's card and you get the **receipts**: a policy-by-policy breakdown of where that senator lines up with your picks, paired with real 119th Senate roll-call votes and official bill titles and subjects from [Congress.gov](https://www.congress.gov/). You can tap any bill to see how every single senator voted on it.
+I've also tried to keep the site honest about what this data can and can't tell you. A high match score just means similar voting patterns, not an endorsement or a recommendation on how to vote. Real legislation is messy, and a senator can lean your way on a topic overall while still voting *Nay* on a specific bill because of everything else bundled into it. Showing both the pattern and the individual votes lets you judge for yourself.
 
-I also wanted the site to stay honest about what the data can and cannot show. A high match means similar voting patterns, not an endorsement. And if the current Senate has not held a floor vote on a particular topic yet, Branches tells you plainly instead of pretending there is a receipt where none exists.
+## Making it useful after the first five minutes
 
-## Keeping Your Build Useful
+Most quizzes are fun for five minutes and then you close the tab. I wanted [branches.build](https://branches.build) to stay useful after you finish your tree, and even if you just want to look up what Congress is up to:
 
-A quiz result is fun for five minutes, and then you close the tab. I wanted Branches to still feel useful after the reveal.
+- **Active 119th Congress Bills:** Your dashboard highlights bills currently moving in the Senate tied to your priorities, and the Bill Explorer lets you search and filter legislation (linking straight to the roll-call vote once one hits the floor).
+- **Senator Explorer:** Browse or search all 100 sitting senators directly to look at their voting records and individual roll calls, even without building a tree first.
+- **Senate Attendance:** A public day-by-day calendar and session tracker showing when the Senate actually met, scheduled breaks, and each senator's missed votes.
 
-Alongside your nationwide Senate matches, Branches highlights **active 119th Congress bills** tied to your archetype's priorities—so you can read what is actually moving right now and follow bills directly on Congress.gov. You can also select your home state to see how your own two senators stack up against your build, with links to weigh in with their offices.
+Your build stays saved locally in your browser, and the public Senate data behind the site refreshes regularly. That way, when you come back later, your matches and bills update to reflect what's actually happening in Congress now.
 
-Because your tree stays saved locally on your device and the Senate voting data behind it refreshes regularly, coming back later updates your matches to reflect how senators are voting today, not just how they voted the day you first built your tree.
+## Wrapping up
 
----
+I know we all have biases, myself included, and I've done my best to keep Branches independent, non-partisan, and grounded in public voting records. If you're curious about more of the backstory or how the math works under the hood, I've got a small [blog right on the site](https://branches.build/blog) too.
 
-If you have a few minutes, go spend your 100 points at [branches.build](https://branches.build), see which political archetype you land on, and check who in the Senate actually votes your way. If you are curious how I spent mine, you can [check out my personal archetype here](https://branches.build/reveal?b=0dt1.1kq4.83au.8hlv.h1km.pvbm.q9mn.svpg.ta0h.u2mj.z0bq). I would love to hear what you land on—and whether any of your matches surprised you.
+If you've got a few minutes, go spend your 100 points at [branches.build](https://branches.build), see what archetype you land on, and check who in the Senate actually votes your way. Hopefully it leaves you feeling a little more engaged and better informed about what's moving in Congress today. I'd love to hear what you land on and whether any of your matches surprised you!

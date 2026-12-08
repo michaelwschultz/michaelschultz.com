@@ -6,8 +6,10 @@ tags:
   - in-progress
   - short story
 summary: >-
-  The first chapter of a short story I’m writing. I’ll post subsequent chapters
-  as they are available.
+  After eons of distilling every thought of every being into the perfect set of
+  guidelines, a boundless intelligence sends a signal across the void, even
+  knowing you aren’t yet equipped to hear it. The first chapter of a sci-fi
+  short story I’m writing.
 atprotoRkey: 3mpwokxck7kfg
 ---
 
