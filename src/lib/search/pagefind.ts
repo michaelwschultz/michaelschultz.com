@@ -66,7 +66,7 @@ export function loadPagefindComponentUi(): Promise<void> {
 }
 
 const RESULT_LINK_SELECTOR =
-	'a.pf-result-link, a.pf-searchbox-result, a.pf-heading-link, a.pf-searchbox-subresult';
+	'a.pf-result-link, a.pf-searchbox-result, a.pf-heading-link, a.pf-searchbox-subresult, a[data-search-default-link]';
 
 function withTrailingSlash(pathname: string): string {
 	if (pathname === '/') return '/';

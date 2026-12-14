@@ -52,6 +52,6 @@ function ensureListeningInfrastructure(): void {
 	}
 }
 
-if (!building) {
+if (!building && !import.meta.env.DEV) {
 	ensureListeningInfrastructure();
 }

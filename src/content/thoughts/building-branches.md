@@ -17,6 +17,8 @@ summary: >-
 
 If you want to skip straight to trying it out, you can spend your 100 points right now at [branches.build](https://branches.build). There's no account to create and no login wall. It's free, independent, and stays private in your browser.
 
+> **Update (Dec 14, 2026):** Branches now includes the **U.S. House of Representatives** alongside the Senate! When you build your tree, you can compare your picks against sitting Congress members across both chambers—including your own House representative—backed by real roll-call votes.
+
 ## Why I built it
 
 Most political quizzes have always felt a little off to me. You click through a list of loaded prompts, spot the partisan buzzwords right away, answer the way you already think of yourself, and get handed a broad label at the end. Not to mention, they treat politics like a wish list. You can mark "strongly agree" on everything that sounds nice without ever having to give anything up.

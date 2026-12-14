@@ -55,8 +55,8 @@
 				{/snippet}
 				<p>
 					An interactive political skill tree where you spend 100 points across real policy
-					trade-offs, uncover your political archetype, and see which U.S. Senators actually vote
-					like you—backed by real roll-call receipts.
+					trade-offs, uncover your political archetype, and see which U.S. Congress members
+					actually vote like you—backed by real roll-call receipts.
 				</p>
 			</ProjectCard>
 			<ProjectCard

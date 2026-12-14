@@ -172,7 +172,7 @@
 
 	.hero-intro-fallback {
 		margin: 0;
-		color: #031d09;
+		color: inherit;
 	}
 
 	.hero-intro-body {
@@ -193,7 +193,7 @@
 		display: inline-block;
 		white-space: pre;
 		font: 400 16px/1 'Space Grotesk', sans-serif;
-		color: #031d09;
+		color: inherit;
 		vertical-align: baseline;
 	}
 

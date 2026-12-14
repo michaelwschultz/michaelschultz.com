@@ -7,10 +7,18 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
+@font-face {
+	font-family: 'Nicomedia';
+	src: url('/static/fonts/nicomedia-black.woff2') format('woff2');
+	font-weight: 400 900;
+	font-style: normal;
+	font-display: swap;
+}
+
 @theme {
 	--font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
 		'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-	--font-hero: Antonio, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+	--font-hero: 'Nicomedia', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
 		'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
 	--leading-11: 2.75rem;
@@ -273,4 +281,9 @@ html[data-pf-theme='dark'] {
 	--pf-mark: #bbf7d0;
 	--pf-outline-focus: #22c55e;
 	--pf-font: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+}
+
+dialog.pf-modal:has(.pf-input-clear:not([data-pf-suppressed])) .search-default-results,
+dialog.pf-modal:has(.pf-input:not(:placeholder-shown)) .search-default-results {
+	display: none;
 }
