@@ -1,6 +1,6 @@
 ---
-title: 'My First Game Jam: Why Didn’t I Do This Sooner?'
-date: '2024-03-19'
+title: "My First Game Jam: Why Didn’t I Do This Sooner?"
+date: "2024-03-19"
 tags:
   - games
   - development
@@ -36,7 +36,7 @@ using it and it was gaining a lot of traction online. This was before Godot real
 are a number of awesome resources for GameMaker that just weren't there for Godot at the time and
 GameMaker seemed to be leaning really hard into JavaScript, which is what I'm good at, so it seemed
 like the perfect fit.
- 
+
 ![luke drawing our main character](/static/images/pack-rat-game-jam/packrat-1.png)
 
 ## Halfway Point
@@ -48,7 +48,7 @@ mention, pathfinding and object interaction was a lot more complicated than I ha
 had to scrap a lot of the work I had done near the end and redo some of it. Luckily, I found a much
 better API that put most of the work on the engine.
 
-```js:player.step.event // This line does it all! Tells the player to walk to the mouse position // and find their way around any walls. mp_linear_step_object(mouse.x, mouse.y, 0.5, obj_wall) ```
+`js:player.step.event // This line does it all! Tells the player to walk to the mouse position // and find their way around any walls. mp_linear_step_object(mouse.x, mouse.y, 0.5, obj_wall) `
 
 ## Final Day
 

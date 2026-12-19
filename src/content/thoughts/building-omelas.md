@@ -1,6 +1,6 @@
 ---
-title: 'Building Omelas: A Playground for Strategic Investing and Paper Trading'
-date: '2026-06-14'
+title: "Building Omelas: A Playground for Strategic Investing and Paper Trading"
+date: "2026-06-14"
 tags:
   - finance
   - investing
@@ -28,7 +28,7 @@ Omelas is definitely not a crystal ball, but it did start from [real science](ht
 
 ## Figuring out when to invest using parameters
 
-For me, the tricky part of investing in a stock or ETF isn't usually deciding whether I like it. It's figuring out *when* to actually buy in, and when to stay on the sidelines.
+For me, the tricky part of investing in a stock or ETF isn't usually deciding whether I like it. It's figuring out _when_ to actually buy in, and when to stay on the sidelines.
 
 Without a real set of rules, it's way too easy to jump in at the top out of FOMO, sell during a normal pullback, or get chewed up in a choppy sideways market. In [Omelas](https://omelas.app), the main workflow starts with picking a ticker, dialing in your strategy parameters, and seeing how those rules actually perform before you do anything.
 
@@ -49,7 +49,7 @@ What started as a small Markov chain experiment has turned into a pretty full re
 
 - **Backtest & Strategy Workspace:** Save custom parameter sets per ticker, compare against a plain Buy & Hold benchmark, run a parameter sweep to find optimal trend windows, and inspect every historical trade on an interactive chart and trade ledger (complete with estimated taxes).
 - **AI Strategy Analyst & Auto-Tune:** Use AI to help tune parameters for a goal you describe in plain English, or generate a quick breakdown of a strategy's edge, fragility, and blind spots.
-- **Markov Chains & Monte Carlo Simulations:** The original core of the app groups daily price moves into five states (*Crash*, *Dip*, *Flat*, *Rally*, *Moon*), builds a 5x5 transition probability heatmap, and runs 30-day Monte Carlo simulations to estimate win rates and outcome ranges.
+- **Markov Chains & Monte Carlo Simulations:** The original core of the app groups daily price moves into five states (_Crash_, _Dip_, _Flat_, _Rally_, _Moon_), builds a 5x5 transition probability heatmap, and runs 30-day Monte Carlo simulations to estimate win rates and outcome ranges.
 - **Power Law Research:** A separate research view focused on asymmetric upside, with tail-risk warnings, a compounder screen across your favorited tickers, and convex backtests built around Sortino and payoff ratios.
 - **Favorites & Quick Navigation:** Star the tickers you actually watch and jump between them quickly with `Ctrl+K` / `⌘K`.
 

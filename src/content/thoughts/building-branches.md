@@ -1,6 +1,6 @@
 ---
-title: 'Building Branches: A Political Skill Tree Backed by Real Senate Votes'
-date: '2026-12-08'
+title: "Building Branches: A Political Skill Tree Backed by Real Senate Votes"
+date: "2026-12-08"
 tags:
   - civics
   - politics
@@ -27,7 +27,7 @@ Real governing doesn't work like that. Budgets, Senate floor time, and political
 
 This isn't my first time working in political tech either. Earlier in my career, I worked on **Sidewire**, a political discussion platform for politicians, journalists, and analysts. The goal was to let the public read the kinds of conversations that usually happen behind closed doors. It was a neat idea, and I learned a lot working on it, but one thing always bothered me: regular people didn't really have much of a voice in it.
 
-A while back, the idea for Branches came from video games. If you've played games like *ARC Raiders*, *Path of Exile*, or *CrossCode*, you know how fun it is to plan out a skill tree. You can't take everything. Going deep down one branch means skipping something else, and the choices you make end up saying a lot about how you want to play. I started wondering what it would look like to lay out real U.S. policy ideas the same way, blur the lines between red and blue teams, and tie the whole thing to how senators actually vote.
+A while back, the idea for Branches came from video games. If you've played games like _ARC Raiders_, _Path of Exile_, or _CrossCode_, you know how fun it is to plan out a skill tree. You can't take everything. Going deep down one branch means skipping something else, and the choices you make end up saying a lot about how you want to play. I started wondering what it would look like to lay out real U.S. policy ideas the same way, blur the lines between red and blue teams, and tie the whole thing to how senators actually vote.
 
 ## 100 points, five branches, and a few tries to get the UI right
 
@@ -45,7 +45,7 @@ Getting that interaction to feel right took a few attempts. The first version la
 
 Once you've spent at least 70 points (or used all 100), Branches unlocks your personal dashboard and gives you a political archetype.
 
-Your archetype comes from two things: where your weighted picks land on an Economy and Society map, and which of the five branches you put the most points into. Across 9 broad families (like *People First*, *Common Ground*, *Personal Freedom*, and *Watch the Budget*) and five focus branches, there are **45 everyday archetypes** with plain-English titles like *Clean-Future Builder*, *Red-Tape Cutter*, *Privacy Defender*, *Kitchen-Table Fixer*, and *Cost-of-Living Fighter*.
+Your archetype comes from two things: where your weighted picks land on an Economy and Society map, and which of the five branches you put the most points into. Across 9 broad families (like _People First_, _Common Ground_, _Personal Freedom_, and _Watch the Budget_) and five focus branches, there are **45 everyday archetypes** with plain-English titles like _Clean-Future Builder_, _Red-Tape Cutter_, _Privacy Defender_, _Kitchen-Table Fixer_, and _Cost-of-Living Fighter_.
 
 On your dashboard, you also get a 2D Senate constellation compass that plots your build right next to all 100 sitting senators, along with a visual breakdown of where your points went. One of my favorite parts is seeing how different people spend the same 100 points. You can export light or dark share cards, or just copy a link with your exact build encoded right in the URL so a friend can check out your picks and build their own tree to compare.
 
@@ -61,7 +61,7 @@ Each senator's position comes from [Voteview](https://voteview.com/)'s two-axis 
 
 I didn't want to ask anyone to just take a percentage at face value, though. If you open any senator's page, you get two views side by side: a big-picture stance bar showing how their overall voting record leans on each idea you backed, and the actual receipts. Those receipts are real 119th Senate Yea/Nay roll-call votes grouped by official [Congress.gov](https://www.congress.gov/) topics, and you can tap any bill to see how all 100 senators voted on it.
 
-I've also tried to keep the site honest about what this data can and can't tell you. A high match score just means similar voting patterns, not an endorsement or a recommendation on how to vote. Real legislation is messy, and a senator can lean your way on a topic overall while still voting *Nay* on a specific bill because of everything else bundled into it. Showing both the pattern and the individual votes lets you judge for yourself.
+I've also tried to keep the site honest about what this data can and can't tell you. A high match score just means similar voting patterns, not an endorsement or a recommendation on how to vote. Real legislation is messy, and a senator can lean your way on a topic overall while still voting _Nay_ on a specific bill because of everything else bundled into it. Showing both the pattern and the individual votes lets you judge for yourself.
 
 ## Making it useful after the first five minutes
 

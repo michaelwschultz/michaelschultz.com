@@ -34,15 +34,15 @@ pnpm check
 
 Copy `.env.example` to `.env` for local development:
 
-| Variable | Purpose |
-|----------|---------|
-| `LASTFM_API_KEY` | Last.fm API key for `/listening` |
-| `LASTFM_USER` | Last.fm username (default: `michaelschultz`) |
-| `DATABASE_PATH` | SQLite path (default: `./data/listening.db`) |
-| `CRON_SECRET` | Optional bearer token for `GET /api/cron/sync-listening` |
-| `BLUESKY_APP_PASSWORD` | Bluesky app password for `pnpm status` and publish scripts (optional) |
-| `BLUESKY_HANDLE` | Bluesky handle for status and publishing (default: `michaelschultz.com`) |
-| `PUBLIC_ATPROTO_DID` | Your DID — set after `pnpm publish-publication` |
+| Variable                  | Purpose                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| `LASTFM_API_KEY`          | Last.fm API key for `/listening`                                              |
+| `LASTFM_USER`             | Last.fm username (default: `michaelschultz`)                                  |
+| `DATABASE_PATH`           | SQLite path (default: `./data/listening.db`)                                  |
+| `CRON_SECRET`             | Optional bearer token for `GET /api/cron/sync-listening`                      |
+| `BLUESKY_APP_PASSWORD`    | Bluesky app password for `pnpm status` and publish scripts (optional)         |
+| `BLUESKY_HANDLE`          | Bluesky handle for status and publishing (default: `michaelschultz.com`)      |
+| `PUBLIC_ATPROTO_DID`      | Your DID — set after `pnpm publish-publication`                               |
 | `PUBLIC_PUBLICATION_RKEY` | `site.standard.publication` record key — set after `pnpm publish-publication` |
 
 The listening page syncs recent plays from Last.fm into SQLite on a schedule and when the cache is stale. An in-process cron job handles most updates; `CRON_SECRET` is only needed if you want to trigger syncs over HTTP.
@@ -71,12 +71,12 @@ Thoughts are authored as markdown in `src/content/thoughts/` and **rendered from
 
 ### What each command updates
 
-| Command | ATProto (your PDS) | Local repo | Production site |
-|---------|-------------------|------------|-----------------|
-| `pnpm publish-publication` | Creates **one** `site.standard.publication` (run once; re-running creates a duplicate) | Writes `static/.well-known/site.standard.publication` | Serves well-known after deploy; prints `PUBLIC_ATPROTO_DID` and `PUBLIC_PUBLICATION_RKEY` for `.env` / GitHub secrets |
-| `pnpm write-well-known` | Nothing | Rewrites `static/.well-known/site.standard.publication` from env | Well-known file only — redeploy to go live |
-| `pnpm publish-thought <slug>` | Creates or **updates** one `site.standard.document` | On **first** publish only: adds `atprotoRkey` to that post’s frontmatter | HTML unchanged until you `pnpm build` and deploy |
-| `pnpm publish-thoughts` | Same as above, for every non-draft `.md` in `src/content/thoughts/` | Writes `atprotoRkey` for any post that did not have one yet | HTML unchanged until you `pnpm build` and deploy |
+| Command                       | ATProto (your PDS)                                                                     | Local repo                                                               | Production site                                                                                                       |
+| ----------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `pnpm publish-publication`    | Creates **one** `site.standard.publication` (run once; re-running creates a duplicate) | Writes `static/.well-known/site.standard.publication`                    | Serves well-known after deploy; prints `PUBLIC_ATPROTO_DID` and `PUBLIC_PUBLICATION_RKEY` for `.env` / GitHub secrets |
+| `pnpm write-well-known`       | Nothing                                                                                | Rewrites `static/.well-known/site.standard.publication` from env         | Well-known file only — redeploy to go live                                                                            |
+| `pnpm publish-thought <slug>` | Creates or **updates** one `site.standard.document`                                    | On **first** publish only: adds `atprotoRkey` to that post’s frontmatter | HTML unchanged until you `pnpm build` and deploy                                                                      |
+| `pnpm publish-thoughts`       | Same as above, for every non-draft `.md` in `src/content/thoughts/`                    | Writes `atprotoRkey` for any post that did not have one yet              | HTML unchanged until you `pnpm build` and deploy                                                                      |
 
 **Create vs update (posts):** If frontmatter already has `atprotoRkey`, publish commands call `updateDocument` on that record (same AT-URI, new content, `updatedAt`). If there is no `atprotoRkey`, they create a new document and save the rkey into the `.md` file. Do not remove `atprotoRkey` unless you intend to publish a second copy on ATProto.
 

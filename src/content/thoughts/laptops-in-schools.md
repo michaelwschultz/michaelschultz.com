@@ -1,6 +1,6 @@
 ---
 title: Why Laptops Alone Aren’t Boosting Kids’ Learning—And What Might
-date: '2025-01-17'
+date: "2025-01-17"
 tags:
   - education
   - exploration
@@ -35,20 +35,19 @@ self-directed exploration, and teacher-as-mentor rather than lecturer. I’ve pe
 work really well and wonder what it might look like if translated to the public school system.
 
 1. **Student-Centric Approach**
-    
-    Instead of forcing everyone to move at the same speed, digital “playlists” of tasks might let
-    kids work at their own pace, with teachers helping where needed.
-    
+
+   Instead of forcing everyone to move at the same speed, digital “playlists” of tasks might let
+   kids work at their own pace, with teachers helping where needed.
+
 2. **Project-Based Learning**
-    
-    Rather than sticking to a single textbook excerpt, students might explore a variety of digital
-    archives, short documentary clips, or interactive timelines to dive deeper into a subject.
-    
+
+   Rather than sticking to a single textbook excerpt, students might explore a variety of digital
+   archives, short documentary clips, or interactive timelines to dive deeper into a subject.
+
 3. **Responsibility and Independence**
-    
-    Creating digital presentations or coding simple apps can help kids solve real problems, which
-    fosters creativity and problem-solving skills over memorization.
-    
+
+   Creating digital presentations or coding simple apps can help kids solve real problems, which
+   fosters creativity and problem-solving skills over memorization.
 
 ### Bridging the Past and Future
 
@@ -70,25 +69,24 @@ supportive rather than just an add-on.
 ### Practical Improvements Schools Could Consider
 
 1. **Teacher Training on Tech-Enhanced Pedagogy**
-    
-    Schools could create workshops that go beyond basic device use, showing teachers how to fully
-    integrate digital learning tools into lesson plans.
-    
+
+   Schools could create workshops that go beyond basic device use, showing teachers how to fully
+   integrate digital learning tools into lesson plans.
+
 2. **Access to Quality Resources**
-    
-    Instead of random apps, educators might select well-vetted tools that adapt to student progress
-    and genuinely support learning goals.
-    
+
+   Instead of random apps, educators might select well-vetted tools that adapt to student progress
+   and genuinely support learning goals.
+
 3. **Emphasize Curiosity and Autonomy**
-    
-    Students might stay more engaged if they choose topics that fascinate them. Teachers can provide
-    structure, but kids can drive their own explorations.
-    
+
+   Students might stay more engaged if they choose topics that fascinate them. Teachers can provide
+   structure, but kids can drive their own explorations.
+
 4. **Continuous Iteration**
-    
-    As with any new technology, schools might experiment, see what works, gather feedback, and keep
-    refining their methods.
-    
+
+   As with any new technology, schools might experiment, see what works, gather feedback, and keep
+   refining their methods.
 
 ### Looking Forward
 

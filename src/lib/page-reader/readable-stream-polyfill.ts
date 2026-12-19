@@ -8,23 +8,23 @@
  * @see https://github.com/xenova/phonemizer.js/pull/4
  */
 export function ensureReadableStreamAsyncIterator(): void {
-	if (typeof ReadableStream === 'undefined') return;
-	if (ReadableStream.prototype[Symbol.asyncIterator]) return;
+  if (typeof ReadableStream === "undefined") return;
+  if (ReadableStream.prototype[Symbol.asyncIterator]) return;
 
-	// Async-iterable streams are a web-platform feature Safari omitted.
-	// @ts-expect-error Safari polyfill — AsyncGenerator is compatible at runtime.
-	ReadableStream.prototype[Symbol.asyncIterator] = async function* (this: ReadableStream) {
-		const reader = this.getReader();
-		try {
-			while (true) {
-				const { value, done } = await reader.read();
-				if (done) break;
-				yield value;
-			}
-		} finally {
-			reader.releaseLock();
-		}
-	};
+  // Async-iterable streams are a web-platform feature Safari omitted.
+  // @ts-expect-error Safari polyfill — AsyncGenerator is compatible at runtime.
+  ReadableStream.prototype[Symbol.asyncIterator] = async function* (this: ReadableStream) {
+    const reader = this.getReader();
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        yield value;
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  };
 }
 
 ensureReadableStreamAsyncIterator();

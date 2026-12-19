@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @source './**/*.{html,js,svelte,ts,svx}';
 
@@ -8,53 +8,55 @@
 @plugin '@tailwindcss/typography';
 
 @font-face {
-	font-family: 'Nicomedia';
-	src: url('/static/fonts/nicomedia-black.woff2') format('woff2');
-	font-weight: 400 900;
-	font-style: normal;
-	font-display: swap;
+  font-family: "Nicomedia";
+  src: url("/static/fonts/nicomedia-black.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
 }
 
 @theme {
-	--font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-		'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-	--font-hero: 'Nicomedia', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-		'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-sans:
+    "Space Grotesk", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-hero:
+    "Nicomedia", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
 
-	--leading-11: 2.75rem;
-	--leading-12: 3rem;
-	--leading-13: 3.25rem;
-	--leading-14: 3.5rem;
+  --leading-11: 2.75rem;
+  --leading-12: 3rem;
+  --leading-13: 3.25rem;
+  --leading-14: 3.5rem;
 
-	--animate-blob: blob 10s infinite;
+  --animate-blob: blob 10s infinite;
 
-	--color-primary-50: var(--color-green-50);
-	--color-primary-100: var(--color-green-100);
-	--color-primary-200: var(--color-green-200);
-	--color-primary-300: var(--color-green-300);
-	--color-primary-400: var(--color-green-400);
-	--color-primary-500: var(--color-green-500);
-	--color-primary-600: var(--color-green-600);
-	--color-primary-700: var(--color-green-700);
-	--color-primary-800: var(--color-green-800);
-	--color-primary-900: var(--color-green-900);
-	--color-primary-950: var(--color-green-950);
+  --color-primary-50: var(--color-green-50);
+  --color-primary-100: var(--color-green-100);
+  --color-primary-200: var(--color-green-200);
+  --color-primary-300: var(--color-green-300);
+  --color-primary-400: var(--color-green-400);
+  --color-primary-500: var(--color-green-500);
+  --color-primary-600: var(--color-green-600);
+  --color-primary-700: var(--color-green-700);
+  --color-primary-800: var(--color-green-800);
+  --color-primary-900: var(--color-green-900);
+  --color-primary-950: var(--color-green-950);
 }
 
 @keyframes blob {
-	0%,
-	100% {
-		transform: translate(0, 0) scale(1);
-	}
-	25% {
-		transform: translate(20px, -50px) scale(1.1);
-	}
-	50% {
-		transform: translate(0, 20px) scale(1);
-	}
-	75% {
-		transform: translate(-20px, -15px) scale(0.9);
-	}
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(20px, -50px) scale(1.1);
+  }
+  50% {
+    transform: translate(0, 20px) scale(1);
+  }
+  75% {
+    transform: translate(-20px, -15px) scale(0.9);
+  }
 }
 
 /*
@@ -66,224 +68,223 @@
   color utility to any element that depends on these defaults.
 */
 @layer base {
-	html {
-		overflow-x: clip;
-	}
+  html {
+    overflow-x: clip;
+  }
 
-	*,
-	::after,
-	::before,
-	::backdrop,
-	::file-selector-button {
-		border-color: var(--color-gray-200, currentcolor);
-	}
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
 
-	.prose :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		color: var(--color-primary-500);
+  .prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    color: var(--color-primary-500);
 
-		&:hover {
-			color: var(--color-primary-600);
-		}
-	}
+    &:hover {
+      color: var(--color-primary-600);
+    }
+  }
 
-	.prose :where(a code):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		color: var(--color-primary-400);
-	}
+  .prose :where(a code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    color: var(--color-primary-400);
+  }
 
-	.prose :where(h1, h2):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		font-weight: 700;
-		letter-spacing: var(--tracking-tight);
-	}
+  .prose :where(h1, h2):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-weight: 700;
+    letter-spacing: var(--tracking-tight);
+  }
 
-	.prose :where(h3):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		font-weight: 600;
-	}
+  .prose :where(h3):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-weight: 600;
+  }
 
-	.prose :where(code):not(:where([class~='not-prose'], [class~='not-prose'] *)):not(a code) {
-		color: var(--color-indigo-500);
-	}
+  .prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *)):not(a code) {
+    color: var(--color-indigo-500);
+  }
 
-	.prose-invert :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		color: var(--color-primary-500);
+  .prose-invert :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    color: var(--color-primary-500);
 
-		&:hover {
-			color: var(--color-primary-400);
-		}
-	}
+    &:hover {
+      color: var(--color-primary-400);
+    }
+  }
 
-	.prose-invert :where(a code):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		color: var(--color-primary-400);
-	}
+  .prose-invert :where(a code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    color: var(--color-primary-400);
+  }
 
-	.prose-invert
-		:where(h1, h2, h3, h4, h5, h6):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		color: var(--color-gray-100);
-	}
+  .prose-invert
+    :where(h1, h2, h3, h4, h5, h6):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    color: var(--color-gray-100);
+  }
 
-	.prose :where(iframe):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		max-width: 100%;
-	}
+  .prose :where(iframe):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    max-width: 100%;
+  }
 
-	.prose :where(figure.md-figure):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		margin-block: 1.75em;
-	}
+  .prose :where(figure.md-figure):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-block: 1.75em;
+  }
 
-	.prose
-		:where(figure.md-figure img):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		margin-inline: auto;
-	}
+  .prose :where(figure.md-figure img):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-inline: auto;
+  }
 
-	.prose
-		:where(figure.md-figure figcaption):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		margin-top: 0.75em;
-		text-align: center;
-		font-size: var(--text-sm);
-		line-height: var(--text-sm--line-height);
-		font-style: italic;
-		color: var(--color-gray-500);
-	}
+  .prose
+    :where(figure.md-figure figcaption):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 0.75em;
+    text-align: center;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-style: italic;
+    color: var(--color-gray-500);
+  }
 
-	.prose-invert
-		:where(figure.md-figure figcaption):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-		color: var(--color-gray-400);
-	}
+  .prose-invert
+    :where(figure.md-figure figcaption):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    color: var(--color-gray-400);
+  }
 
-	/* Inline images keep captions in the DOM for read-aloud but hide them visually. */
-	.prose
-		:where(p:not(:has(> figure.md-figure:only-child)) figure.md-figure):not(
-			:where([class~='not-prose'], [class~='not-prose'] *)
-		) {
-		display: inline;
-		margin: 0;
-	}
+  /* Inline images keep captions in the DOM for read-aloud but hide them visually. */
+  .prose
+    :where(p:not(:has(> figure.md-figure:only-child)) figure.md-figure):not(
+      :where([class~="not-prose"], [class~="not-prose"] *)
+    ) {
+    display: inline;
+    margin: 0;
+  }
 
-	.prose
-		:where(p:not(:has(> figure.md-figure:only-child)) figure.md-figure figcaption):not(
-			:where([class~='not-prose'], [class~='not-prose'] *)
-		) {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border-width: 0;
-	}
+  .prose
+    :where(p:not(:has(> figure.md-figure:only-child)) figure.md-figure figcaption):not(
+      :where([class~="not-prose"], [class~="not-prose"] *)
+    ) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
 }
 
 .project-card-blur::before {
-	content: '';
-	background: var(
-		--project-card-border-bg,
-		linear-gradient(
-			180deg,
-			color-mix(in srgb, var(--project-card-accent, #6b7280) 50%, transparent) 0%,
-			rgba(255, 255, 255, 0.01) 45%,
-			rgba(255, 255, 255, 0.01) 100%
-		)
-	);
-	position: absolute;
-	height: 100%;
-	width: 100%;
-	backdrop-filter: blur(50px);
-	clip-path: polygon(
-		evenodd,
-		0 0,
-		100% 0,
-		100% 100%,
-		0 100%,
-		0 0,
-		0.3rem 0.3rem,
-		calc(100% - 0.3rem) 0.3rem,
-		calc(100% - 0.3rem) calc(100% - 0.3rem),
-		0.3rem calc(100% - 0.3rem),
-		0.3rem 0.3rem
-	);
+  content: "";
+  background: var(
+    --project-card-border-bg,
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--project-card-accent, #6b7280) 50%, transparent) 0%,
+      rgba(255, 255, 255, 0.01) 45%,
+      rgba(255, 255, 255, 0.01) 100%
+    )
+  );
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  backdrop-filter: blur(50px);
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    0.3rem 0.3rem,
+    calc(100% - 0.3rem) 0.3rem,
+    calc(100% - 0.3rem) calc(100% - 0.3rem),
+    0.3rem calc(100% - 0.3rem),
+    0.3rem 0.3rem
+  );
 }
 
 @keyframes fadeInDown {
-	from {
-		opacity: 0;
-		transform: translateY(-6px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes fadeInUp {
-	from {
-		opacity: 0;
-		transform: translateY(10px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes fadeInSubtle {
-	from {
-		opacity: 0;
-	}
-	to {
-		opacity: 1;
-	}
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .fade-in-down-headline {
-	animation: fadeInDown 240ms ease-out forwards;
+  animation: fadeInDown 240ms ease-out forwards;
 }
 
 .fade-in-down {
-	animation: fadeInDown 240ms ease-out 40ms forwards;
+  animation: fadeInDown 240ms ease-out 40ms forwards;
 }
 
 .image-animate-on-load {
-	animation: fadeInDown 280ms ease-out 60ms forwards;
+  animation: fadeInDown 280ms ease-out 60ms forwards;
 }
 
 .image-animate-up-on-load {
-	animation: fadeInUp 320ms ease-out 60ms forwards;
+  animation: fadeInUp 320ms ease-out 60ms forwards;
 }
 
 .fade-in-subtle {
-	animation: fadeInSubtle 180ms ease-out forwards;
+  animation: fadeInSubtle 180ms ease-out forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.animate-blob,
-	.fade-in-down-headline,
-	.fade-in-down,
-	.image-animate-on-load,
-	.image-animate-up-on-load,
-	.fade-in-subtle {
-		animation: none !important;
-		opacity: 1 !important;
-		transform: none !important;
-	}
+  .animate-blob,
+  .fade-in-down-headline,
+  .fade-in-down,
+  .image-animate-on-load,
+  .image-animate-up-on-load,
+  .fade-in-subtle {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* Pagefind Component UI — dark theme aligned with site */
-html[data-pf-theme='dark'] {
-	--pf-background: #000e04;
-	--pf-hover: #0a1a10;
-	--pf-border: #1f2937;
-	--pf-border-focus: #4b5563;
-	--pf-skeleton: #111827;
-	--pf-skeleton-shine: #1f2937;
-	--pf-text: #f9fafb;
-	--pf-text-secondary: #9ca3af;
-	--pf-text-muted: #6b7280;
-	--pf-mark: #bbf7d0;
-	--pf-outline-focus: #22c55e;
-	--pf-font: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+html[data-pf-theme="dark"] {
+  --pf-background: #000e04;
+  --pf-hover: #0a1a10;
+  --pf-border: #1f2937;
+  --pf-border-focus: #4b5563;
+  --pf-skeleton: #111827;
+  --pf-skeleton-shine: #1f2937;
+  --pf-text: #f9fafb;
+  --pf-text-secondary: #9ca3af;
+  --pf-text-muted: #6b7280;
+  --pf-mark: #bbf7d0;
+  --pf-outline-focus: #22c55e;
+  --pf-font: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 }
 
 dialog.pf-modal:has(.pf-input-clear:not([data-pf-suppressed])) .search-default-results,
 dialog.pf-modal:has(.pf-input:not(:placeholder-shown)) .search-default-results {
-	display: none;
+  display: none;
 }

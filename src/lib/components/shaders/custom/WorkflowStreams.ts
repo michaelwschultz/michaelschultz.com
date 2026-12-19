@@ -2,93 +2,93 @@
 // shaders:type Custom:WorkflowStreams_0be734ce
 // Workflow Streams — custom generative component for Michael Schultz
 // Tangled organic paths on the left untangle into calm parallel lanes with traveling pulses.
-import { defineShader, transformColor, wgsl } from 'shaders/std';
+import { defineShader, transformColor, wgsl } from "shaders/std";
 
 export const WorkflowStreams = defineShader({
-	name: 'WorkflowStreams_0be734ce',
-	description: 'Organic strands that untangle into parallel lanes with traveling signal pulses',
-	animatedTime: { speed: 'speed' },
-	props: {
-		tangledColor: {
-			default: '#3b5c1c',
-			transform: transformColor,
-			ui: { type: 'color', label: 'Tangled', group: 'Colors' }
-		},
-		resolvedColor: {
-			default: '#22c55e',
-			transform: transformColor,
-			ui: { type: 'color', label: 'Resolved', group: 'Colors' }
-		},
-		pulseColor: {
-			default: '#b9ff46',
-			transform: transformColor,
-			ui: { type: 'color', label: 'Pulse', group: 'Colors' }
-		},
-		lanes: {
-			default: 9,
-			ui: { type: 'range', min: 4, max: 14, step: 1, label: 'Lanes', group: 'Structure' }
-		},
-		chaos: {
-			default: 0.26,
-			ui: {
-				type: ['range', 'map'],
-				min: 0,
-				max: 0.55,
-				step: 0.01,
-				label: 'Tangle',
-				group: 'Structure'
-			}
-		},
-		resolveAt: {
-			default: 0.68,
-			ui: {
-				type: ['range', 'map'],
-				min: 0.25,
-				max: 0.9,
-				step: 0.01,
-				label: 'Resolve Point',
-				group: 'Structure'
-			}
-		},
-		lineWidth: {
-			default: 0.005,
-			ui: {
-				type: ['range', 'map'],
-				min: 0.002,
-				max: 0.014,
-				step: 0.0005,
-				label: 'Line Width',
-				group: 'Style'
-			}
-		},
-		pulseIntensity: {
-			default: 1.25,
-			ui: {
-				type: ['range', 'map'],
-				min: 0,
-				max: 2.5,
-				step: 0.05,
-				label: 'Pulse Glow',
-				group: 'Style'
-			}
-		},
-		copySafeZone: {
-			default: 0.48,
-			ui: {
-				type: ['range', 'map'],
-				min: 0,
-				max: 0.65,
-				step: 0.01,
-				label: 'Copy Clear Zone',
-				group: 'Layout'
-			}
-		},
-		speed: {
-			default: 0.55,
-			ui: { type: 'range', min: 0, max: 2.5, step: 0.01, label: 'Speed', group: 'Animation' }
-		}
-	},
-	paint: wgsl`
+  name: "WorkflowStreams_0be734ce",
+  description: "Organic strands that untangle into parallel lanes with traveling signal pulses",
+  animatedTime: { speed: "speed" },
+  props: {
+    tangledColor: {
+      default: "#3b5c1c",
+      transform: transformColor,
+      ui: { type: "color", label: "Tangled", group: "Colors" },
+    },
+    resolvedColor: {
+      default: "#22c55e",
+      transform: transformColor,
+      ui: { type: "color", label: "Resolved", group: "Colors" },
+    },
+    pulseColor: {
+      default: "#b9ff46",
+      transform: transformColor,
+      ui: { type: "color", label: "Pulse", group: "Colors" },
+    },
+    lanes: {
+      default: 9,
+      ui: { type: "range", min: 4, max: 14, step: 1, label: "Lanes", group: "Structure" },
+    },
+    chaos: {
+      default: 0.26,
+      ui: {
+        type: ["range", "map"],
+        min: 0,
+        max: 0.55,
+        step: 0.01,
+        label: "Tangle",
+        group: "Structure",
+      },
+    },
+    resolveAt: {
+      default: 0.68,
+      ui: {
+        type: ["range", "map"],
+        min: 0.25,
+        max: 0.9,
+        step: 0.01,
+        label: "Resolve Point",
+        group: "Structure",
+      },
+    },
+    lineWidth: {
+      default: 0.005,
+      ui: {
+        type: ["range", "map"],
+        min: 0.002,
+        max: 0.014,
+        step: 0.0005,
+        label: "Line Width",
+        group: "Style",
+      },
+    },
+    pulseIntensity: {
+      default: 1.25,
+      ui: {
+        type: ["range", "map"],
+        min: 0,
+        max: 2.5,
+        step: 0.05,
+        label: "Pulse Glow",
+        group: "Style",
+      },
+    },
+    copySafeZone: {
+      default: 0.48,
+      ui: {
+        type: ["range", "map"],
+        min: 0,
+        max: 0.65,
+        step: 0.01,
+        label: "Copy Clear Zone",
+        group: "Layout",
+      },
+    },
+    speed: {
+      default: 0.55,
+      ui: { type: "range", min: 0, max: 2.5, step: 0.01, label: "Speed", group: "Animation" },
+    },
+  },
+  paint: wgsl`
     let x = uv.x;
     let y = uv.y;
     let px = 1.0 / max(viewport.y, 1.0);
@@ -193,7 +193,7 @@ export const WorkflowStreams = defineShader({
     let peak = max(max(lit.r, lit.g), lit.b);
     let alpha = clamp(peak, 0.0, 1.0);
     return vec4f(lit / max(alpha, 1e-5), alpha);
-  `
+  `,
 });
 
 export default WorkflowStreams;

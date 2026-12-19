@@ -1,6 +1,6 @@
 ---
-title: 'The First Reading: A short story'
-date: '2026-06-09'
+title: "The First Reading: A short story"
+date: "2026-06-09"
 tags:
   - sci-fi
   - in-progress

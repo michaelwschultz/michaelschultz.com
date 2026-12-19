@@ -1,1 +1,2 @@
+vp check --fix
 pnpm check
