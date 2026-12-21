@@ -12,6 +12,13 @@ summary: >-
   trading playground. Here's why I built it, some of the tools inside it, and
   how tuning parameters and checking my work over time has helped me figure out
   my own investment strategy.
+audio:
+  url: >-
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/building-omelas.ee4c6034.mp3
+  timingsUrl: >-
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/building-omelas.ee4c6034.timings.json
+  duration: 418.4
+  voice: qwen3-ryan
 ---
 
 ## TLDR: go poke around the app

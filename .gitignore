@@ -10,3 +10,6 @@ node_modules
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .cursor/hooks/state/
+tools/audio-gen/.venv/
+tools/audio-gen/__pycache__/
+tools/audio-gen/voices/

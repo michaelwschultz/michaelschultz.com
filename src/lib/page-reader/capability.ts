@@ -3,29 +3,19 @@ export type ReaderCapability = {
   reason: string | null;
 };
 
-function hasAudioContext(): boolean {
-  if (typeof window === "undefined") return false;
-  return "AudioContext" in window || "webkitAudioContext" in window;
-}
-
-function hasCssHighlight(): boolean {
-  if (typeof window === "undefined") return false;
-  return "Highlight" in window && typeof CSS !== "undefined" && "highlights" in CSS;
-}
-
-/** Whether this browser can run the page reader (checked without instantiating AudioContext). */
+/** Whether this browser can play pre-generated audio via HTMLAudioElement. */
 export function getReaderCapability(): ReaderCapability {
-  if (!hasAudioContext()) {
+  if (typeof window === "undefined" || typeof Audio === "undefined") {
     return {
       supported: false,
       reason: "Audio playback is not supported in this browser.",
     };
   }
-  if (!hasCssHighlight()) {
-    return {
-      supported: false,
-      reason: "Sentence highlighting is not supported in this browser.",
-    };
-  }
   return { supported: true, reason: null };
+}
+
+/** Whether this browser supports the CSS Custom Highlight API for synced sentence highlighting. */
+export function supportsCssHighlight(): boolean {
+  if (typeof window === "undefined") return false;
+  return "Highlight" in window && typeof CSS !== "undefined" && "highlights" in CSS;
 }

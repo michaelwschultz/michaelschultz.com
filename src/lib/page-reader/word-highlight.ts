@@ -238,13 +238,24 @@ export function rangeForSentence(map: HighlightMap, run: SentenceRun): Range | n
 
 let activeHighlight: HighlightLike | null = null;
 let lastHighlightKey = "";
+const nodeIds = new WeakMap<Node, number>();
+let nextNodeId = 1;
+
+function nodeId(node: Node): number {
+  let id = nodeIds.get(node);
+  if (id === undefined) {
+    id = nextNodeId++;
+    nodeIds.set(node, id);
+  }
+  return id;
+}
 
 function highlightRegistry(): HighlightRegistryLike | undefined {
   return (globalThis.CSS as unknown as { highlights?: HighlightRegistryLike })?.highlights;
 }
 
 function rangeKey(range: Range): string {
-  return `${range.startContainer}:${range.startOffset}:${range.endContainer}:${range.endOffset}`;
+  return `${nodeId(range.startContainer)}:${range.startOffset}:${nodeId(range.endContainer)}:${range.endOffset}`;
 }
 
 export function setWordHighlight(range: Range): boolean {

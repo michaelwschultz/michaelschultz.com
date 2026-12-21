@@ -1,55 +1,49 @@
-import type { KokoroTTS } from "kokoro-js";
-
-import {
-  ensureAudioContextRunning,
-  getSharedAudioContext,
-  isMobileReader,
-  startReaderAudioKeepAlive,
-  stopReaderAudioKeepAlive,
-  unlockReaderAudio,
-  yieldToMain,
-} from "./audio-context";
-import { awaitGenerateIdle, generateSpeech } from "./kokoro-generate";
-import { isKokoroLoadStarted, loadKokoro, splitSentences } from "./kokoro-loader";
-import type { ReaderVoice } from "./voice-catalog";
-import { DEFAULT_READER_VOICE } from "./voice-catalog";
+import { site } from "$lib/config/site";
 
 const STATE_TICK_MS = 200;
 const MIN_RATE = 0.5;
 const MAX_RATE = 2;
-const BASE_SEC_PER_CHAR = 0.07;
-const ESTIMATE_PRIOR_CHARS = 400;
-const DURATION_UPDATE_THRESHOLD = 2;
-/** Sentences to synthesize ahead of playback on mobile (limits memory and main-thread blocking). */
-const MOBILE_GENERATION_LOOKAHEAD = 1;
+const DEFAULT_SKIP_SECONDS = 15;
 
 let lastRate = 1;
 
-export type ReaderStatus =
-  | "idle"
-  | "loading-model"
-  | "ready"
-  | "generating"
-  | "playing"
-  | "paused"
-  | "error";
+export type ReaderStatus = "idle" | "loading" | "playing" | "paused" | "error";
 
 export interface ReaderState {
   status: ReaderStatus;
   currentTime: number;
   duration: number;
-  modelProgress: number;
-  generationProgress: number;
   rate: number;
   error: string | null;
+}
+
+export interface AudioTrackMeta {
+  slug: string;
+  title: string;
+  url: string;
+  timingsUrl?: string;
+  duration: number;
+  voice?: string;
+  artwork?: string;
+}
+
+export interface SentenceTiming {
+  text: string;
+  start: number;
+  end: number;
+}
+
+interface TimingManifest {
+  version?: number;
+  slug?: string;
+  duration?: number;
+  sentences?: Array<SentenceTiming>;
 }
 
 const INITIAL_STATE: ReaderState = {
   status: "idle",
   currentTime: 0,
   duration: 0,
-  modelProgress: 0,
-  generationProgress: 0,
   rate: 1,
   error: null,
 };
@@ -58,41 +52,105 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+function setPreservesPitch(audio: HTMLAudioElement): void {
+  const extended = audio as HTMLAudioElement & {
+    preservesPitch?: boolean;
+    mozPreservesPitch?: boolean;
+    webkitPreservesPitch?: boolean;
+  };
+  if ("preservesPitch" in extended) extended.preservesPitch = true;
+  if ("mozPreservesPitch" in extended) extended.mozPreservesPitch = true;
+  if ("webkitPreservesPitch" in extended) extended.webkitPreservesPitch = true;
+}
+
+function resolveArtworkUrl(artwork?: string): string | undefined {
+  if (!artwork || typeof window === "undefined") return undefined;
+  try {
+    return new URL(artwork, window.location.origin).href;
+  } catch {
+    return undefined;
+  }
+}
+
 export class PageReaderEngine {
-  private ctx: AudioContext | null = null;
+  private audio: HTMLAudioElement | null = null;
   private listeners = new Set<(state: ReaderState) => void>();
   private rate = lastRate;
   private state: ReaderState = { ...INITIAL_STATE, rate: lastRate };
-  private runId = 0;
-  private tts: KokoroTTS | null = null;
-  private voice: ReaderVoice = DEFAULT_READER_VOICE;
+  private track: AudioTrackMeta | null = null;
+  private timings: Array<SentenceTiming> = [];
   private sentences: Array<string> = [];
-  private charLen: Array<number> = [];
-  private chunks: Array<AudioBuffer | null> = [];
-  private chunkDurations: Array<number> = [];
-  private chunkStart: Array<number> = [];
-  private baseSentence = 0;
-  private totalGenerated = 0;
-  private generationComplete = false;
-  private totalChars = 1;
-  private producedChars = 0;
-  private displayedDuration = 0;
-  private timelineVersion = 0;
-  private cachedStarts: Array<number> | null = null;
-  private cachedStartsVersion = -1;
-  private source: AudioBufferSourceNode | null = null;
-  private currentChunkIndex = 0;
-  private offsetInBuffer = 0;
-  private chunkPlayCtxStart = 0;
-  private isPlaying = false;
-  private waitingForChunk = false;
-  private pausedAt = 0;
+  private timingsAbort: AbortController | null = null;
   private ticker: ReturnType<typeof setInterval> | null = null;
-  private generationPump: Promise<void> | null = null;
-  private generationPumpRunId = 0;
-  private playChunkFlight: Promise<void> | null = null;
-  private prewarmPromise: Promise<void> | null = null;
-  private inferenceWarmed = false;
+  private playSeq = 0;
+
+  private readonly onLoadedMetadata = () => {
+    const audio = this.audio;
+    if (!audio || !this.track) return;
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      this.setState({ duration: audio.duration });
+      this.updateMediaSessionPosition();
+    }
+  };
+
+  private readonly onWaiting = () => {
+    const audio = this.audio;
+    if (!audio || !this.track || audio.paused || audio.ended) return;
+    this.setState({ status: "loading" });
+  };
+
+  private readonly onPlaying = () => {
+    const audio = this.audio;
+    if (!audio || !this.track) return;
+    this.startTicker();
+    this.setState({
+      status: "playing",
+      currentTime: audio.currentTime,
+      duration:
+        Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : this.state.duration,
+      error: null,
+    });
+    this.updateMediaSessionPlaybackState("playing");
+    this.updateMediaSessionPosition();
+  };
+
+  private readonly onPause = () => {
+    const audio = this.audio;
+    if (!audio || !this.track || audio.ended) return;
+    this.stopTicker();
+    this.setState({ status: "paused", currentTime: audio.currentTime });
+    this.updateMediaSessionPlaybackState("paused");
+    this.updateMediaSessionPosition();
+  };
+
+  private readonly onEnded = () => {
+    const audio = this.audio;
+    if (!audio || !this.track) return;
+    this.stopTicker();
+    const duration =
+      Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : this.state.duration;
+    this.setState({ status: "paused", currentTime: duration, duration });
+    this.updateMediaSessionPlaybackState("paused");
+    this.updateMediaSessionPosition();
+  };
+
+  private readonly onTimeUpdate = () => {
+    const audio = this.audio;
+    if (!audio || !this.track || audio.ended) return;
+    this.setState({ currentTime: audio.currentTime });
+  };
+
+  private readonly onError = () => {
+    if (!this.track) return;
+    this.stopTicker();
+    this.setState({
+      status: "error",
+      error: "Couldn’t load the audio. Tap retry to try again.",
+    });
+    this.updateMediaSessionPlaybackState("none");
+  };
 
   subscribe(listener: (state: ReaderState) => void): () => void {
     this.listeners.add(listener);
@@ -106,34 +164,33 @@ export class PageReaderEngine {
     return this.state;
   }
 
-  /** Load Kokoro and run a short inference so the first Listen click is responsive. */
-  prewarm(): Promise<void> {
-    this.prewarmPromise ??= this.doPrewarm();
-    return this.prewarmPromise;
-  }
-
-  private async doPrewarm(): Promise<void> {
-    try {
-      const tts = await loadKokoro();
-      this.tts ??= tts;
-      this.inferenceWarmed = true;
-    } catch {
-      // Prewarm is best-effort; warmup will retry.
-    }
-  }
-
   getSentences(): Array<string> {
     return this.sentences;
   }
 
   getProgress(): { index: number; fraction: number } | null {
-    if (this.chunks.length === 0) return null;
-    const rel = clamp(this.currentTime() - this.baseOffset(), 0, this.totalGenerated);
-    const chunkIndex = Math.min(this.indexForRel(rel), this.chunks.length - 1);
-    const start = this.chunkStart[chunkIndex] ?? 0;
-    const duration = this.chunkDuration(chunkIndex);
-    const fraction = duration > 0 ? clamp((rel - start) / duration, 0, 1) : 0;
-    return { index: this.baseSentence + chunkIndex, fraction };
+    const timings = this.timings;
+    if (timings.length === 0) return null;
+
+    const time = this.currentTime();
+    let lo = 0;
+    let hi = timings.length - 1;
+    let index = 0;
+
+    while (lo <= hi) {
+      const mid = (lo + hi) >>> 1;
+      if (timings[mid].start <= time) {
+        index = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
+    }
+
+    const active = timings[index];
+    const span = active.end - active.start;
+    const fraction = span > 0 ? clamp((time - active.start) / span, 0, 1) : 0;
+    return { index, fraction };
   }
 
   private setState(patch: Partial<ReaderState>): void {
@@ -141,129 +198,36 @@ export class PageReaderEngine {
     for (const listener of this.listeners) listener(this.state);
   }
 
-  private ensureContext(): AudioContext | null {
-    if (this.ctx) return this.ctx;
+  private ensureAudio(): HTMLAudioElement | null {
+    if (typeof document === "undefined") return null;
+    if (this.audio) return this.audio;
 
-    const shared = getSharedAudioContext();
-    if (shared) {
-      this.ctx = shared;
-      return shared;
-    }
+    const audio = document.createElement("audio");
+    audio.preload = "none";
+    audio.setAttribute("playsinline", "");
+    audio.addEventListener("loadedmetadata", this.onLoadedMetadata);
+    audio.addEventListener("durationchange", this.onLoadedMetadata);
+    audio.addEventListener("waiting", this.onWaiting);
+    audio.addEventListener("playing", this.onPlaying);
+    audio.addEventListener("pause", this.onPause);
+    audio.addEventListener("ended", this.onEnded);
+    audio.addEventListener("timeupdate", this.onTimeUpdate);
+    audio.addEventListener("error", this.onError);
 
-    const unlocked = unlockReaderAudio();
-    if (unlocked) {
-      this.ctx = unlocked;
-      return unlocked;
-    }
-
-    const Ctor =
-      globalThis.AudioContext ??
-      (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (Ctor === undefined) return null;
-    this.ctx = new Ctor();
-    return this.ctx;
-  }
-
-  private chunkDuration(index: number): number {
-    const buffer = this.chunks[index];
-    if (buffer) return buffer.duration;
-    return this.chunkDurations[index] ?? 0;
-  }
-
-  private trimPlayedChunks(): void {
-    if (!isMobileReader()) return;
-    const trimBefore = this.currentChunkIndex - 1;
-    if (trimBefore <= 0) return;
-    for (let i = 0; i < trimBefore; i++) {
-      const buffer = this.chunks[i];
-      if (!buffer) continue;
-      this.chunkDurations[i] = buffer.duration;
-      this.chunks[i] = null;
-    }
-  }
-
-  private bumpTimeline(): void {
-    this.timelineVersion += 1;
-    this.cachedStarts = null;
-  }
-
-  private bufferedChars(): number {
-    let total = 0;
-    for (let i = 0; i < this.chunks.length; i++) {
-      total += this.charLen[this.baseSentence + i] ?? 0;
-    }
-    return total;
-  }
-
-  private secPerChar(): number {
-    const prior = BASE_SEC_PER_CHAR / this.rate;
-    const chars = this.bufferedChars();
-    if (chars === 0) return prior;
-    return (this.totalGenerated + ESTIMATE_PRIOR_CHARS * prior) / (chars + ESTIMATE_PRIOR_CHARS);
-  }
-
-  private projectedStarts(): Array<number> {
-    if (this.cachedStarts && this.cachedStartsVersion === this.timelineVersion) {
-      return this.cachedStarts;
-    }
-    const n = this.sentences.length;
-    const spc = this.secPerChar();
-    const starts = Array.from<number>({ length: n + 1 });
-    starts[0] = 0;
-    for (let i = 0; i < n; i++) {
-      const rel = i - this.baseSentence;
-      const duration =
-        rel >= 0 && rel < this.chunks.length
-          ? this.chunkDuration(rel)
-          : (this.charLen[i] ?? 0) * spc;
-      starts[i + 1] = starts[i] + duration;
-    }
-    this.cachedStarts = starts;
-    this.cachedStartsVersion = this.timelineVersion;
-    return starts;
-  }
-
-  private baseOffset(): number {
-    if (this.baseSentence === 0) return 0;
-    return this.projectedStarts()[this.baseSentence];
-  }
-
-  private projectedTotal(): number {
-    return this.projectedStarts().at(-1) ?? 0;
-  }
-
-  private sentenceForTime(time: number, starts: Array<number>): number {
-    for (let i = 0; i < this.sentences.length; i++) {
-      if (time < starts[i + 1]) return i;
-    }
-    return Math.max(this.sentences.length - 1, 0);
-  }
-
-  private updateDuration(force: boolean): void {
-    const next = this.projectedTotal();
-    if (force || Math.abs(next - this.displayedDuration) >= DURATION_UPDATE_THRESHOLD) {
-      this.displayedDuration = next;
-      this.setState({ duration: next });
-    }
+    this.audio = audio;
+    return audio;
   }
 
   private currentTime(): number {
-    const baseOff = this.baseOffset();
-    if (!this.isPlaying) return this.pausedAt;
-    if (this.ctx && this.source) {
-      const rel =
-        this.chunkStart[this.currentChunkIndex] +
-        this.offsetInBuffer +
-        (this.ctx.currentTime - this.chunkPlayCtxStart);
-      return baseOff + clamp(rel, 0, this.totalGenerated);
-    }
-    return baseOff + this.totalGenerated;
+    return this.audio ? this.audio.currentTime : this.state.currentTime;
   }
 
   private startTicker(): void {
     this.stopTicker();
     this.ticker = globalThis.setInterval(() => {
-      this.setState({ currentTime: this.currentTime() });
+      if (this.audio && !this.audio.paused && !this.audio.ended) {
+        this.setState({ currentTime: this.audio.currentTime });
+      }
     }, STATE_TICK_MS);
   }
 
@@ -274,519 +238,251 @@ export class PageReaderEngine {
     }
   }
 
-  private stopSource(): void {
-    if (this.source) {
-      const source = this.source;
-      this.source = null;
-      try {
-        source.stop();
-      } catch {
-        // already stopped
-      }
-      source.disconnect();
-    }
+  private abortTimingsFetch(): void {
+    this.timingsAbort?.abort();
+    this.timingsAbort = null;
   }
 
-  private indexForRel(rel: number): number {
-    if (this.chunks.length === 0) return 0;
-    if (rel >= this.totalGenerated) return this.chunks.length;
-    for (const [index] of this.chunks.entries()) {
-      if (rel < this.chunkStart[index] + this.chunkDuration(index)) return index;
-    }
-    return this.chunks.length - 1;
-  }
+  private fetchTimings(url: string | undefined, trackUrl: string): void {
+    this.abortTimingsFetch();
+    if (!url || typeof fetch === "undefined") return;
 
-  private handleSourceEnded(source: AudioBufferSourceNode): void {
-    if (source !== this.source) return;
-    this.source = null;
-    void this.schedulePlayChunkAt(this.currentChunkIndex + 1, 0);
-  }
+    const controller = new AbortController();
+    this.timingsAbort = controller;
 
-  private schedulePlayChunkAt(index: number, offset: number): void {
-    const flight = (this.playChunkFlight ?? Promise.resolve()).then(() =>
-      this.playChunkAt(index, offset),
-    );
-    this.playChunkFlight = flight.finally(() => {
-      if (this.playChunkFlight === flight) {
-        this.playChunkFlight = null;
-      }
-    });
-  }
-
-  private async playChunkAt(index: number, offset: number): Promise<void> {
-    unlockReaderAudio();
-    this.stopSource();
-    const ctx = this.ctx;
-
-    if (index >= this.chunks.length || !ctx) {
-      this.currentChunkIndex = index;
-      if (this.generationComplete || !ctx) {
-        this.isPlaying = false;
-        this.waitingForChunk = false;
-        this.pausedAt = this.baseOffset() + this.totalGenerated;
-        this.stopTicker();
-        this.setState({ status: "paused", currentTime: this.pausedAt });
-      } else {
-        this.waitingForChunk = true;
-        this.isPlaying = true;
-        this.setState({
-          status: this.chunks.length === 0 ? "generating" : "playing",
-        });
-        this.requestMoreGeneration();
-      }
-      return;
-    }
-
-    const buffer = this.chunks[index];
-    if (!buffer) {
-      this.setState({
-        status: "error",
-        error: "Audio was cleared. Tap play to start again.",
-      });
-      this.isPlaying = false;
-      return;
-    }
-
-    if (!(await ensureAudioContextRunning(ctx))) {
-      this.isPlaying = false;
-      this.waitingForChunk = false;
-      this.stopTicker();
-      this.pausedAt = this.baseOffset();
-      this.setState({
-        status: "paused",
-        currentTime: this.pausedAt,
-        error: null,
-      });
-      return;
-    }
-
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.connect(ctx.destination);
-    source.addEventListener("ended", () => {
-      this.handleSourceEnded(source);
-    });
-
-    this.currentChunkIndex = index;
-    this.offsetInBuffer = offset;
-    this.chunkPlayCtxStart = ctx.currentTime;
-    this.waitingForChunk = false;
-    this.isPlaying = true;
-    try {
-      source.start(0, offset);
-    } catch {
-      this.isPlaying = false;
-      this.waitingForChunk = false;
-      this.stopTicker();
-      this.setState({
-        status: "error",
-        error: "Audio was blocked. Tap play to try again.",
-      });
-      return;
-    }
-    this.source = source;
-    this.trimPlayedChunks();
-    stopReaderAudioKeepAlive();
-
-    this.startTicker();
-    this.setState({ status: "playing", currentTime: this.currentTime() });
-    this.requestMoreGeneration();
-  }
-
-  private playFromRel(rel: number): void {
-    const target = clamp(rel, 0, this.totalGenerated);
-    const index = this.indexForRel(target);
-    const offset = index < this.chunks.length ? target - this.chunkStart[index] : 0;
-    this.isPlaying = true;
-    this.schedulePlayChunkAt(index, offset);
-  }
-
-  private appendChunk(buffer: AudioBuffer): void {
-    const index = this.chunks.length;
-    this.chunks.push(buffer);
-    this.chunkDurations.push(buffer.duration);
-    this.chunkStart[index] = this.totalGenerated;
-    this.totalGenerated += buffer.duration;
-    this.bumpTimeline();
-    this.updateDuration(false);
-
-    if (this.isPlaying && this.waitingForChunk && this.currentChunkIndex === index) {
-      this.schedulePlayChunkAt(index, 0);
-    }
-
-    this.requestMoreGeneration();
-  }
-
-  private resetPlayback(): void {
-    this.stopSource();
-    this.stopTicker();
-    this.sentences = [];
-    this.charLen = [];
-    this.chunks = [];
-    this.chunkDurations = [];
-    this.chunkStart = [];
-    this.baseSentence = 0;
-    this.totalGenerated = 0;
-    this.generationComplete = false;
-    this.currentChunkIndex = 0;
-    this.offsetInBuffer = 0;
-    this.chunkPlayCtxStart = 0;
-    this.isPlaying = false;
-    this.waitingForChunk = false;
-    this.pausedAt = 0;
-    this.totalChars = 1;
-    this.producedChars = 0;
-    this.displayedDuration = 0;
-    this.bumpTimeline();
-    this.generationPump = null;
-    this.generationPumpRunId = 0;
-    this.playChunkFlight = null;
-  }
-
-  private sumChars(count: number): number {
-    let total = 0;
-    for (let i = 0; i < count; i++) total += this.charLen[i] ?? 0;
-    return total;
-  }
-
-  private truncateFrom(relIndex: number): void {
-    this.chunks.length = relIndex;
-    this.chunkDurations.length = relIndex;
-    this.chunkStart.length = relIndex;
-    this.totalGenerated =
-      relIndex > 0 ? this.chunkStart[relIndex - 1] + this.chunkDuration(relIndex - 1) : 0;
-    this.generationComplete = false;
-    this.bumpTimeline();
-    this.displayedDuration = 0;
-  }
-
-  async warmup(text: string, voice: ReaderVoice | Promise<ReaderVoice>): Promise<boolean> {
-    const runId = ++this.runId;
-    await awaitGenerateIdle();
-    this.resetPlayback();
-
-    this.setState({
-      status: "loading-model",
-      currentTime: 0,
-      duration: 0,
-      modelProgress: this.inferenceWarmed || isKokoroLoadStarted() ? 1 : 0,
-      generationProgress: 0,
-      error: null,
-    });
-
-    try {
-      await this.prewarm();
-      this.tts = await loadKokoro((loaded, total) => {
-        if (runId === this.runId && !this.inferenceWarmed) {
-          this.setState({ modelProgress: total > 0 ? loaded / total : 0 });
+    void fetch(url, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<TimingManifest>;
+      })
+      .then((manifest) => {
+        if (controller.signal.aborted || this.track?.url !== trackUrl) return;
+        const sentences = Array.isArray(manifest.sentences) ? manifest.sentences : [];
+        this.timings = sentences;
+        this.sentences = sentences.map((item) => item.text);
+        if (
+          this.state.duration <= 0 &&
+          typeof manifest.duration === "number" &&
+          manifest.duration > 0
+        ) {
+          this.setState({ duration: manifest.duration });
         }
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        console.warn("[page-reader] timings manifest unavailable; continuing audio only", error);
       });
-    } catch {
-      if (runId === this.runId) {
-        this.setState({
-          status: "error",
-          error: "Couldn’t load the reader voice.",
-        });
-      }
-      return false;
-    }
-    if (runId !== this.runId) return false;
-
-    try {
-      this.voice = await voice;
-    } catch {
-      this.voice = DEFAULT_READER_VOICE;
-    }
-    if (runId !== this.runId) return false;
-
-    try {
-      this.sentences = await splitSentences(text);
-    } catch {
-      this.sentences = [text];
-    }
-    if (runId !== this.runId) return false;
-    if (this.sentences.length === 0) {
-      this.setState({ status: "error", error: "There’s nothing to read." });
-      return false;
-    }
-
-    this.charLen = this.sentences.map((sentence) => sentence.length);
-    this.totalChars = Math.max(this.sumChars(this.sentences.length), 1);
-    this.bumpTimeline();
-    this.updateDuration(true);
-
-    this.ensureContext();
-    const buffered = await this.generateSentenceAt(0, runId);
-    if (runId !== this.runId) return false;
-    if (!buffered) return false;
-
-    this.setState({ status: "ready", modelProgress: 1, generationProgress: 0 });
-
-    return runId === this.runId;
   }
 
-  async startPlayback(): Promise<boolean> {
-    if (this.state.status === "paused") {
-      void this.resumePlayback();
-      return true;
-    }
-    if (this.state.status !== "ready") return false;
+  private setupMediaSession(track: AudioTrackMeta): void {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    const ms = navigator.mediaSession;
+    const artworkUrl = resolveArtworkUrl(
+      track.artwork ?? "/static/favicons/android-chrome-512x512.png",
+    );
 
-    const runId = this.runId;
-    const ctx = this.ensureContext();
-    if (!ctx) {
+    try {
+      ms.metadata = new MediaMetadata({
+        title: track.title,
+        artist: site.author,
+        album: "Thoughts",
+        artwork: artworkUrl ? [{ src: artworkUrl }] : [],
+      });
+    } catch {
+      // Ignore environments with partial MediaMetadata support.
+    }
+
+    const setHandler = (
+      action: MediaSessionAction,
+      handler: MediaSessionActionHandler | null,
+    ): void => {
+      try {
+        ms.setActionHandler(action, handler);
+      } catch {
+        // Ignore unsupported actions in older browsers.
+      }
+    };
+
+    setHandler("play", () => this.play());
+    setHandler("pause", () => this.pause());
+    setHandler("seekbackward", (details) =>
+      this.skip(-(details?.seekOffset ?? DEFAULT_SKIP_SECONDS)),
+    );
+    setHandler("seekforward", (details) => this.skip(details?.seekOffset ?? DEFAULT_SKIP_SECONDS));
+    setHandler("seekto", (details) => {
+      if (typeof details?.seekTime === "number") {
+        this.seekTo(details.seekTime);
+      }
+    });
+    setHandler("stop", () => this.reset());
+  }
+
+  private clearMediaSession(): void {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    const ms = navigator.mediaSession;
+    try {
+      ms.metadata = null;
+      ms.playbackState = "none";
+    } catch {
+      // Ignore partial support.
+    }
+    const actions: Array<MediaSessionAction> = [
+      "play",
+      "pause",
+      "seekbackward",
+      "seekforward",
+      "seekto",
+      "stop",
+    ];
+    for (const action of actions) {
+      try {
+        ms.setActionHandler(action, null);
+      } catch {
+        // Ignore unsupported actions.
+      }
+    }
+  }
+
+  private updateMediaSessionPlaybackState(state: MediaSessionPlaybackState): void {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState = state;
+    } catch {
+      // Ignore partial support.
+    }
+  }
+
+  private updateMediaSessionPosition(): void {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    const ms = navigator.mediaSession;
+    if (typeof ms.setPositionState !== "function") return;
+    const duration = this.state.duration;
+    if (!Number.isFinite(duration) || duration <= 0) return;
+
+    try {
+      ms.setPositionState({
+        duration,
+        playbackRate: this.rate,
+        position: clamp(this.currentTime(), 0, duration),
+      });
+    } catch {
+      // Ignore invalid position state ranges during buffering transitions.
+    }
+  }
+
+  private startAudioPlayback(audio: HTMLAudioElement): void {
+    const seq = ++this.playSeq;
+    audio.playbackRate = this.rate;
+    setPreservesPitch(audio);
+
+    const playPromise = audio.play();
+    if (!playPromise) return;
+
+    playPromise.catch((error: unknown) => {
+      if (seq !== this.playSeq || !this.track) return;
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      this.stopTicker();
+      if (error instanceof DOMException && error.name === "NotAllowedError") {
+        this.setState({
+          status: "paused",
+          error: null,
+        });
+        return;
+      }
+      this.setState({
+        status: "error",
+        error: "Couldn’t play audio. Tap retry to try again.",
+      });
+    });
+  }
+
+  /**
+   * Load (if needed) and start playing a track synchronously inside a user gesture
+   * so iOS Safari unlocks playback on the first tap.
+   */
+  loadAndPlay(track: AudioTrackMeta): void {
+    const audio = this.ensureAudio();
+    if (!audio) {
       this.setState({
         status: "error",
         error: "Audio isn’t supported in this browser.",
       });
-      return false;
-    }
-
-    if (!(await ensureAudioContextRunning(ctx))) {
-      this.setState({
-        status: "error",
-        error: "Audio was blocked. Tap play to try again.",
-      });
-      return false;
-    }
-
-    const hasBufferedChunk = this.chunks.length > 0;
-
-    this.setState({
-      status: hasBufferedChunk ? "playing" : "generating",
-      generationProgress: hasBufferedChunk
-        ? Math.min(this.producedChars / this.totalChars, 0.99)
-        : 0,
-    });
-    this.baseSentence = 0;
-    this.isPlaying = true;
-    this.waitingForChunk = !hasBufferedChunk;
-    this.currentChunkIndex = 0;
-    this.pausedAt = 0;
-
-    if (hasBufferedChunk) {
-      startReaderAudioKeepAlive(ctx);
-      this.schedulePlayChunkAt(0, 0);
-      void this.scheduleGeneration();
-      return runId === this.runId;
-    }
-
-    void this.scheduleGeneration();
-    await this.waitForBufferedChunk(runId);
-    if (runId !== this.runId) return false;
-
-    startReaderAudioKeepAlive(ctx);
-    if (this.waitingForChunk && this.chunks.length > 0) {
-      this.schedulePlayChunkAt(this.currentChunkIndex, 0);
-    }
-    return runId === this.runId;
-  }
-
-  private async waitForBufferedChunk(runId: number): Promise<void> {
-    while (runId === this.runId && this.chunks.length === 0 && this.state.status !== "error") {
-      await yieldToMain();
-    }
-  }
-
-  private lastBufferedSentenceIndex(): number {
-    if (this.chunks.length === 0) return this.baseSentence - 1;
-    return this.baseSentence + this.chunks.length - 1;
-  }
-
-  private playbackSentenceIndex(): number {
-    if (this.chunks.length === 0) return this.baseSentence;
-    return this.baseSentence + Math.min(this.currentChunkIndex, this.chunks.length - 1);
-  }
-
-  private needsMoreGeneration(): boolean {
-    if (this.generationComplete) return false;
-    const nextIndex = this.baseSentence + this.chunks.length;
-    if (nextIndex >= this.sentences.length) return false;
-    if (!isMobileReader()) return true;
-    return (
-      this.lastBufferedSentenceIndex() - this.playbackSentenceIndex() < MOBILE_GENERATION_LOOKAHEAD
-    );
-  }
-
-  private requestMoreGeneration(): void {
-    if (!this.needsMoreGeneration()) return;
-    this.scheduleGeneration();
-  }
-
-  private scheduleGeneration(): void {
-    if (this.generationPump && this.generationPumpRunId === this.runId) {
       return;
     }
 
-    const runId = this.runId;
-    this.generationPumpRunId = runId;
-    const pump = this.pumpGeneration();
-    this.generationPump = pump.finally(() => {
-      if (this.generationPumpRunId === runId) {
-        this.generationPump = null;
-      }
-      if (runId === this.runId && this.needsMoreGeneration()) {
-        this.scheduleGeneration();
-      }
-    });
-  }
+    const isSameTrack = this.track?.url === track.url && this.state.status !== "error";
 
-  private async generateSentenceAt(index: number, runId: number): Promise<boolean> {
-    const ctx = this.ctx;
-    const tts = this.tts;
-    if (!ctx || !tts) return false;
-
-    let raw;
-    try {
-      raw = await generateSpeech(tts, this.sentences[index], {
-        voice: this.voice,
-        speed: this.rate,
-      });
-      if (runId !== this.runId) {
-        return false;
-      }
-    } catch {
-      if (runId === this.runId) {
-        this.setState({ status: "error", error: "Couldn’t generate audio." });
-      }
-      return false;
+    if (!isSameTrack) {
+      this.track = track;
+      this.timings = [];
+      this.sentences = [];
+      audio.pause();
+      audio.src = track.url;
+      audio.currentTime = 0;
+      this.setupMediaSession(track);
+      this.fetchTimings(track.timingsUrl, track.url);
+    } else if (audio.ended) {
+      audio.currentTime = 0;
     }
 
-    const audio = Array.isArray(raw.audio) ? raw.audio[0] : raw.audio;
-    if (audio) {
-      const buffer = ctx.createBuffer(1, audio.length, raw.sampling_rate);
-      buffer.getChannelData(0).set(audio);
-      this.producedChars += this.charLen[index] ?? 0;
-      this.appendChunk(buffer);
-    }
     this.setState({
-      generationProgress: Math.min(this.producedChars / this.totalChars, 0.99),
+      status: "loading",
+      currentTime: isSameTrack ? audio.currentTime : 0,
+      duration:
+        isSameTrack && Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : track.duration,
+      error: null,
     });
-    return true;
-  }
 
-  private async pumpGeneration(): Promise<void> {
-    const runId = this.runId;
-    const ctx = this.ctx;
-    const tts = this.tts;
-    if (!ctx || !tts) return;
-
-    this.producedChars = this.sumChars(this.baseSentence + this.chunks.length);
-
-    while (runId === this.runId && this.needsMoreGeneration()) {
-      const index = this.baseSentence + this.chunks.length;
-      const ok = await this.generateSentenceAt(index, runId);
-      if (!ok) return;
-      await yieldToMain();
-    }
-
-    if (runId !== this.runId) return;
-
-    if (this.baseSentence + this.chunks.length >= this.sentences.length) {
-      this.generationComplete = true;
-      this.updateDuration(true);
-      this.setState({ generationProgress: 1 });
-    }
+    this.startAudioPlayback(audio);
   }
 
   play(): void {
-    unlockReaderAudio();
-    if (this.isPlaying && this.waitingForChunk) {
-      this.schedulePlayChunkAt(this.currentChunkIndex, this.offsetInBuffer);
-      return;
+    const audio = this.audio;
+    if (!audio || !this.track) return;
+    if (
+      audio.ended ||
+      (this.state.duration > 0 && audio.currentTime >= this.state.duration - 0.1)
+    ) {
+      audio.currentTime = 0;
     }
-    if (this.isPlaying) return;
-    void this.resumePlayback();
-  }
-
-  private async resumePlayback(): Promise<void> {
-    const ctx = this.ctx;
-    if (!ctx || !(await ensureAudioContextRunning(ctx))) {
-      this.setState({
-        status: "error",
-        error: "Audio was blocked. Tap play to try again.",
-      });
-      return;
-    }
-    this.isPlaying = true;
-    this.resumeAt(this.pausedAt);
+    this.setState({ status: "loading", error: null });
+    this.startAudioPlayback(audio);
   }
 
   pause(): void {
-    if (!this.isPlaying) return;
-    this.pausedAt = this.currentTime();
-    this.stopSource();
-    this.isPlaying = false;
-    this.waitingForChunk = false;
+    const audio = this.audio;
+    if (!audio) return;
+    this.playSeq += 1;
+    audio.pause();
     this.stopTicker();
-    this.setState({ status: "paused", currentTime: this.pausedAt });
+    this.setState({ status: "paused", currentTime: audio.currentTime });
+    this.updateMediaSessionPlaybackState("paused");
+    this.updateMediaSessionPosition();
   }
 
   toggle(): void {
-    if (this.isPlaying) this.pause();
-    else this.play();
-  }
-
-  private resumeAt(projectedTime: number): void {
-    const starts = this.projectedStarts();
-    const target = clamp(projectedTime, 0, starts.at(-1) ?? 0);
-    const sentence = this.sentenceForTime(target, starts);
-    const inBuffer =
-      sentence >= this.baseSentence && sentence < this.baseSentence + this.chunks.length;
-
-    if (inBuffer) {
-      this.playFromRel(target - this.baseOffset());
-      return;
+    if (this.state.status === "playing" || this.state.status === "loading") {
+      this.pause();
+    } else {
+      this.play();
     }
-    this.rebaseTo(sentence, target);
-  }
-
-  private rebaseTo(sentenceIndex: number, displayTime: number): void {
-    const wasPlaying = this.isPlaying;
-    this.runId += 1;
-    this.stopSource();
-
-    this.baseSentence = clamp(sentenceIndex, 0, this.sentences.length - 1);
-    this.chunks = [];
-    this.chunkDurations = [];
-    this.chunkStart = [];
-    this.totalGenerated = 0;
-    this.generationComplete = false;
-    this.currentChunkIndex = 0;
-    this.offsetInBuffer = 0;
-    this.pausedAt = displayTime;
-    this.isPlaying = wasPlaying;
-    this.waitingForChunk = wasPlaying;
-    this.displayedDuration = 0;
-    this.bumpTimeline();
-
-    if (!wasPlaying) this.stopTicker();
-    this.setState({
-      status: wasPlaying ? "playing" : "paused",
-      currentTime: displayTime,
-      generationProgress: Math.min(this.sumChars(this.baseSentence) / this.totalChars, 0.99),
-    });
-
-    void this.scheduleGeneration();
-  }
-
-  private seek(projectedTime: number): void {
-    if (this.sentences.length === 0) return;
-    if (this.isPlaying) {
-      this.resumeAt(projectedTime);
-      return;
-    }
-    const target = clamp(projectedTime, 0, this.projectedTotal());
-    this.pausedAt = target;
-    this.setState({ currentTime: target });
-  }
-
-  skip(seconds: number): void {
-    this.seek(this.currentTime() + seconds);
   }
 
   seekTo(seconds: number): void {
-    this.seek(seconds);
+    const audio = this.audio;
+    if (!audio || !this.track) return;
+    const duration =
+      Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : this.state.duration;
+    const target = duration > 0 ? clamp(seconds, 0, duration) : Math.max(0, seconds);
+    audio.currentTime = target;
+    this.setState({ currentTime: target });
+    this.updateMediaSessionPosition();
+  }
+
+  skip(deltaSeconds: number): void {
+    this.seekTo(this.currentTime() + deltaSeconds);
   }
 
   setRate(rate: number): void {
@@ -794,45 +490,43 @@ export class PageReaderEngine {
     if (next === this.rate) return;
     this.rate = next;
     lastRate = next;
+    if (this.audio) {
+      this.audio.playbackRate = next;
+      setPreservesPitch(this.audio);
+    }
     this.setState({ rate: next });
-
-    if (!this.tts || this.sentences.length === 0) {
-      this.bumpTimeline();
-      return;
-    }
-
-    const wasPlaying = this.isPlaying;
-    const resumeRel = Math.min(this.currentChunkIndex, this.chunks.length);
-
-    this.runId += 1;
-    this.stopSource();
-    this.truncateFrom(resumeRel);
-
-    this.currentChunkIndex = resumeRel;
-    this.offsetInBuffer = 0;
-    this.pausedAt = this.baseOffset() + this.totalGenerated;
-    this.isPlaying = wasPlaying;
-    this.waitingForChunk = wasPlaying;
-    if (!wasPlaying) {
-      this.stopTicker();
-      this.setState({ currentTime: this.pausedAt });
-    }
-
-    void this.scheduleGeneration();
+    this.updateMediaSessionPosition();
   }
 
   reset(): void {
-    this.runId += 1;
-    this.resetPlayback();
+    this.playSeq += 1;
+    this.abortTimingsFetch();
+    this.stopTicker();
+    this.track = null;
+    this.timings = [];
+    this.sentences = [];
+    if (this.audio) {
+      this.audio.pause();
+      this.audio.removeAttribute("src");
+      this.audio.load();
+    }
+    this.clearMediaSession();
     this.setState({ ...INITIAL_STATE, rate: this.rate });
   }
 
   dispose(): void {
-    this.runId += 1;
-    this.resetPlayback();
-    stopReaderAudioKeepAlive();
-    void this.ctx?.close();
-    this.ctx = null;
+    this.reset();
+    if (this.audio) {
+      this.audio.removeEventListener("loadedmetadata", this.onLoadedMetadata);
+      this.audio.removeEventListener("durationchange", this.onLoadedMetadata);
+      this.audio.removeEventListener("waiting", this.onWaiting);
+      this.audio.removeEventListener("playing", this.onPlaying);
+      this.audio.removeEventListener("pause", this.onPause);
+      this.audio.removeEventListener("ended", this.onEnded);
+      this.audio.removeEventListener("timeupdate", this.onTimeUpdate);
+      this.audio.removeEventListener("error", this.onError);
+      this.audio = null;
+    }
     this.listeners.clear();
   }
 }

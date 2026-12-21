@@ -1,5 +1,5 @@
 export const PLAYBACK_INFO_TEXT =
-  "Speech is synthesized in your browser while you listen locally. Inspiration for this feature comes from";
+  "Pre-generated audio narration synced to the article text. Reader design inspired by";
 
 export const STANDARD_READER_URL = "https://standard-reader.app";
 export const STANDARD_READER_LABEL = "standard-reader.app";

@@ -37,12 +37,19 @@
 			<dt class="font-medium text-gray-500 dark:text-gray-400">Reading time</dt>
 			<dd class="mt-1 text-gray-900 dark:text-gray-100">{post.readingTime}</dd>
 		</div>
-		<div class="w-full pt-2">
-			<dt class="sr-only">Listen</dt>
-			<dd class="flex justify-center xl:justify-start">
-				<ListenButton slug={post.slug} title={post.title} {readerRoot} />
-			</dd>
-		</div>
+		{#if post.audio}
+			<div class="w-full pt-2">
+				<dt class="sr-only">Listen</dt>
+				<dd class="flex justify-center xl:justify-start">
+					<ListenButton
+						slug={post.slug}
+						title={post.title}
+						audio={post.audio}
+						artwork={post.hero}
+					/>
+				</dd>
+			</div>
+		{/if}
 	</dl>
 {/snippet}
 
@@ -148,6 +155,6 @@
 	</footer>
 </article>
 
-{#if readerRoot}
+{#if readerRoot && post.audio}
 	<ReaderWordHighlighter {readerRoot} slug={post.slug} />
 {/if}

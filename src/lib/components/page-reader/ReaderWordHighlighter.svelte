@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { onMount } from 'svelte';
+	import { supportsCssHighlight } from '$lib/page-reader/capability';
 	import {
 		clearWordHighlight,
 		buildHighlightMap,
@@ -38,29 +39,41 @@
 	]);
 
 	const isCurrent = $derived(isCurrentThought(slug));
+	const isPlaying = $derived(isCurrent && pageReader.state.status === 'playing');
+	const isIdle = $derived(pageReader.state.status === 'idle');
+
+	let mapRef: HighlightMap | null = null;
+	let builtForRef: ReadonlyArray<string> | null = null;
+	let lastSentence = -1;
+	let pendingSentence = -1;
+	let pendingFrames = 0;
+	let lastBuild = 0;
+	let forceScroll = false;
+	let prevScrollLocked = true;
+
+	function resetMap(): void {
+		mapRef = null;
+		builtForRef = null;
+		lastSentence = -1;
+		pendingSentence = -1;
+		pendingFrames = 0;
+		lastBuild = 0;
+	}
 
 	$effect(() => {
-		if (!isCurrent) {
+		if (!browser) return;
+		if (!isCurrent || isIdle) {
 			clearWordHighlight();
+			lastSentence = -1;
+			pendingSentence = -1;
+			pendingFrames = 0;
 		}
 	});
 
-	onMount(() => {
-		if (!browser) return;
-
-		let mapRef: HighlightMap | null = null;
-		let builtForRef: ReadonlyArray<string> | null = null;
-		let lastSentence = -1;
-		let pendingSentence = -1;
-		let pendingFrames = 0;
-		let lastBuild = 0;
-		let forceScroll = false;
-		let prevScrollLocked = pageReader.scrollLocked;
-		let userPointerScroll = false;
+	$effect(() => {
+		if (!browser || !isPlaying || !supportsCssHighlight()) return;
 
 		let frame = 0;
-		let observer: MutationObserver | null = null;
-		let dirtyTimer: ReturnType<typeof setTimeout> | null = null;
 
 		const tick = () => {
 			frame = requestAnimationFrame(tick);
@@ -75,12 +88,8 @@
 			const sentences = getSentences();
 			let map = mapRef;
 			if (map && sentences !== builtForRef) {
+				resetMap();
 				map = null;
-				mapRef = null;
-				builtForRef = null;
-				lastSentence = -1;
-				pendingSentence = -1;
-				pendingFrames = 0;
 				clearWordHighlight();
 			}
 
@@ -134,6 +143,15 @@
 		};
 
 		frame = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(frame);
+	});
+
+	onMount(() => {
+		if (!browser || !supportsCssHighlight()) return;
+
+		let observer: MutationObserver | null = null;
+		let dirtyTimer: ReturnType<typeof setTimeout> | null = null;
+		let userPointerScroll = false;
 
 		const Observer = globalThis.MutationObserver;
 		if (Observer) {
@@ -141,12 +159,7 @@
 				if (dirtyTimer !== null) return;
 				dirtyTimer = globalThis.setTimeout(() => {
 					dirtyTimer = null;
-					mapRef = null;
-					builtForRef = null;
-					lastSentence = -1;
-					pendingSentence = -1;
-					pendingFrames = 0;
-					lastBuild = 0;
+					resetMap();
 				}, 150);
 			});
 			observer.observe(readerRoot, { childList: true, subtree: true });
@@ -178,7 +191,6 @@
 		}
 
 		return () => {
-			cancelAnimationFrame(frame);
 			observer?.disconnect();
 			if (dirtyTimer !== null) globalThis.clearTimeout(dirtyTimer);
 			clearWordHighlight();

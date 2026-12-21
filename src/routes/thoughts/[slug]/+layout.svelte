@@ -4,22 +4,14 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import type { Snippet } from 'svelte';
-	import { awaitGenerateIdle } from '$lib/page-reader/kokoro-generate';
-	import {
-		disposePageReader,
-		initPageReader,
-		stopPlayback
-	} from '$lib/page-reader/page-reader.svelte';
+	import PageReaderBar from '$lib/components/page-reader/PageReaderBar.svelte';
+	import { disposePageReader, stopPlayback } from '$lib/page-reader/page-reader.svelte';
 
 	interface Props {
 		children: Snippet;
 	}
 
 	let { children }: Props = $props();
-
-	let PageReaderBar = $state<typeof import('$lib/components/page-reader/PageReaderBar.svelte').default | null>(
-		null
-	);
 
 	const slug = $derived(page.params.slug);
 	let previousSlug = $state<string | undefined>(undefined);
@@ -53,25 +45,12 @@
 
 	onMount(() => {
 		if (!browser) return;
-
-		void initPageReader();
-		void import('$lib/components/page-reader/PageReaderBar.svelte').then((module) => {
-			PageReaderBar = module.default;
-		});
-
 		return () => {
 			stopPlayback();
-			// HMR remounts would dispose mid-synthesis and hang the shared Kokoro instance.
-			if (import.meta.hot) return;
-			void (async () => {
-				await awaitGenerateIdle();
-				disposePageReader();
-			})();
+			disposePageReader();
 		};
 	});
 </script>
 
 {@render children()}
-{#if PageReaderBar}
-	<PageReaderBar />
-{/if}
+<PageReaderBar />

@@ -14,6 +14,13 @@ summary: >-
   most subjects. So while devices are more accessible than ever, the
   “supercharged” learning we expected still isn’t a reality.
 atprotoRkey: 3mpwog6mnlc6v
+audio:
+  url: >-
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/laptops-in-schools.96bf5064.mp3
+  timingsUrl: >-
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/laptops-in-schools.96bf5064.timings.json
+  duration: 328.1
+  voice: qwen3-ryan
 ---
 
 I’ve often been intrigued by the idea that if kids have the right tools, they can learn almost

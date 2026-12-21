@@ -2,7 +2,6 @@
 	import { Pause, Play, RotateCcw, X } from '@lucide/svelte';
 	import { browser } from '$app/environment';
 	import { formatTime } from '$lib/page-reader/format-time';
-	import { unlockReaderAudio } from '$lib/page-reader/audio-context';
 	import {
 		pageReader,
 		isReaderActive,
@@ -10,7 +9,6 @@
 		seekPlayback,
 		setPlaybackRate,
 		skipPlayback,
-		startListening,
 		stopPlayback,
 		togglePlayback
 	} from '$lib/page-reader/page-reader.svelte';
@@ -33,6 +31,7 @@
 			visible = true;
 		} else if (visible) {
 			exiting = true;
+			speedOpen = false;
 			const timer = setTimeout(() => {
 				visible = false;
 				exiting = false;
@@ -41,47 +40,32 @@
 		}
 	});
 
-	const isWarming = $derived(pageReader.state.status === 'loading-model');
-	const isReady = $derived(pageReader.state.status === 'ready');
+	const isLoading = $derived(pageReader.state.status === 'loading');
 	const isError = $derived(pageReader.state.status === 'error');
 	const showPause = $derived(
-		pageReader.state.status === 'playing' || pageReader.state.status === 'generating'
+		pageReader.state.status === 'playing' || pageReader.state.status === 'loading'
 	);
 	const transportReady = $derived(
 		pageReader.state.status === 'playing' ||
 			pageReader.state.status === 'paused' ||
-			pageReader.state.status === 'ready'
+			pageReader.state.status === 'loading'
 	);
-	const playDisabled = $derived(isWarming);
 
 	const kickerLabel = $derived.by(() => {
-		if (isWarming) {
-			const percent = Math.round(pageReader.state.modelProgress * 100);
-			if (percent >= 100) return 'Synthesizing first sentence…';
-			return percent > 0 ? `Preparing voice… ${percent}%` : 'Preparing voice…';
-		}
-		if (isReady) return 'Ready — press play';
-		if (pageReader.state.status === 'generating') {
-			const percent = Math.round(pageReader.state.generationProgress * 100);
-			if (percent === 0) return 'Synthesizing first sentence…';
-			return `Generating audio… ${percent}%`;
-		}
+		if (isLoading) return 'Loading audio…';
 		if (isError) return pageReader.state.error ?? 'Something went wrong';
 		if (pageReader.state.status === 'paused') return 'Paused';
 		return 'Reading aloud';
 	});
 
 	const previewTime = $derived(scrubValue ?? pageReader.state.currentTime);
-	const fraction = $derived(pageReader.state.duration > 0 ? previewTime / pageReader.state.duration : 0);
+	const fraction = $derived(
+		pageReader.state.duration > 0 ? previewTime / pageReader.state.duration : 0
+	);
 
 	function onPlayClick() {
-		unlockReaderAudio();
 		if (isError) {
-			void retryPlayback();
-			return;
-		}
-		if (isReady) {
-			void startListening();
+			retryPlayback();
 			return;
 		}
 		togglePlayback();
@@ -104,12 +88,14 @@
 						class="flex items-center gap-1 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400"
 					>
 						<span>{kickerLabel}</span>
-						{#if transportReady}
+						{#if transportReady && pageReader.state.duration > 0}
 							<span class="opacity-50">·</span>
 							<span class="font-mono normal-case tracking-normal text-gray-700 dark:text-gray-300">
 								{formatTime(previewTime)}
 							</span>
-							<span class="normal-case tracking-normal">/ {formatTime(pageReader.state.duration)}</span>
+							<span class="normal-case tracking-normal"
+								>/ {formatTime(pageReader.state.duration)}</span
+							>
 						{/if}
 					</div>
 					{#if pageReader.nowPlaying}
@@ -126,7 +112,7 @@
 						type="button"
 						class="cursor-pointer rounded-full p-2 text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-200 dark:hover:bg-gray-800"
 						aria-label="Skip back 15 seconds"
-						disabled={!transportReady || isReady}
+						disabled={!transportReady}
 						onclick={() => skipPlayback(-SKIP_SECONDS)}
 					>
 						<SkipBackSecondsIcon seconds={SKIP_SECONDS} class="h-6 w-6" />
@@ -134,11 +120,8 @@
 
 					<button
 						type="button"
-						class="rounded-xl p-3 transition active:scale-95 {playDisabled
-							? 'cursor-not-allowed bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
-							: 'cursor-pointer bg-primary-500 text-white shadow-[0_2px_9px_-2px_var(--color-primary-500)] hover:brightness-105'}"
+						class="cursor-pointer rounded-xl bg-primary-500 p-3 text-white shadow-[0_2px_9px_-2px_var(--color-primary-500)] transition hover:brightness-105 active:scale-95"
 						aria-label={isError ? 'Retry' : showPause ? 'Pause' : 'Play'}
-						disabled={playDisabled}
 						onclick={onPlayClick}
 					>
 						{#if isError}
@@ -157,7 +140,7 @@
 							aria-label="Playback speed"
 							aria-haspopup="listbox"
 							aria-expanded={speedOpen}
-							disabled={!transportReady || isReady}
+							disabled={!transportReady}
 							onclick={() => (speedOpen = !speedOpen)}
 						>
 							{pageReader.state.rate}×
@@ -207,7 +190,7 @@
 			<div class="px-5 pb-4">
 				<SeekTrack
 					{fraction}
-					disabled={!transportReady || isReady}
+					disabled={!transportReady || pageReader.state.duration <= 0}
 					durationSeconds={pageReader.state.duration}
 					currentSeconds={previewTime}
 					onPreview={(seconds) => (scrubValue = seconds)}

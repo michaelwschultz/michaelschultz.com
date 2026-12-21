@@ -11,6 +11,13 @@ summary: >-
   I built Branches, an independent political skill tree where you spend 100
   points across real policy trade-offs, get a political archetype, and see how
   all 100 U.S. Senators actually vote with real roll-call receipts.
+audio:
+  url: >-
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/building-branches.7d31bfe2.mp3
+  timingsUrl: >-
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/building-branches.7d31bfe2.timings.json
+  duration: 578.2
+  voice: qwen3-ryan
 ---
 
 ## TLDR: go build your tree!

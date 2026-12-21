@@ -1,3 +1,14 @@
+export type PostAudio = {
+  /** Public audio URL (Cloudflare R2 or local dev preview path). */
+  url: string;
+  /** Public sentence-timing JSON URL for synchronized text highlighting. */
+  timingsUrl?: string;
+  /** Precomputed total duration in seconds. */
+  duration: number;
+  /** Voice identifier used to synthesize this audio (e.g. "qwen3-ryan" or "michael-v1"). */
+  voice?: string;
+};
+
 export type PostMeta = {
   title: string;
   date: string;
@@ -11,6 +22,7 @@ export type PostMeta = {
   images?: string[];
   canonicalUrl?: string;
   atprotoRkey?: string;
+  audio?: PostAudio;
 };
 
 export type PostListItem = PostMeta & {

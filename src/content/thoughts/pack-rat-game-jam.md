@@ -11,6 +11,13 @@ summary: >-
   been meaning to write about. Not to spoil anything, but you can play our game
   now on itch.io, link in the story.
 atprotoRkey: 3mpwokmt4ssy3
+audio:
+  url: >-
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/pack-rat-game-jam.2457f33f.mp3
+  timingsUrl: >-
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/pack-rat-game-jam.2457f33f.timings.json
+  duration: 252.3
+  voice: qwen3-ryan
 ---
 
 ## TLDR: go play the game! <iframe title="Play Pack Rat on itch.io" frameborder="0" src="https://itch.io/embed/2290024?dark=true" width="552" height="167"></iframe>
