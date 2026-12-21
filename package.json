@@ -19,7 +19,6 @@
     "audio:setup-r2": "node scripts/setup-r2.mjs",
     "audio:generate": "node scripts/generate-audio.mjs",
     "audio:generate-all": "node scripts/generate-audio.mjs --all",
-    "audio:compare": "node scripts/compare-voices.mjs",
     "prepare": "node -e \"const fs=require('node:fs'),cp=require('node:child_process'),ext=process.platform==='win32'?'.cmd':'';if(fs.existsSync('svelte.config.js')&&fs.existsSync('node_modules/.bin/svelte-kit'+ext))cp.spawnSync('svelte-kit sync',{stdio:'inherit',shell:true});if(process.env.HUSKY!=='0'&&fs.existsSync('.git')&&fs.existsSync('node_modules/.bin/husky'+ext))cp.spawnSync('husky',{stdio:'inherit',shell:true});\"",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"

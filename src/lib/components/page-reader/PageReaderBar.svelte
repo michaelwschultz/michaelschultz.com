@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { Pause, Play, RotateCcw, X } from '@lucide/svelte';
+	import { LocateFixed, Pause, Play, RotateCcw, X } from '@lucide/svelte';
 	import { browser } from '$app/environment';
+	import { supportsCssHighlight } from '$lib/page-reader/capability';
 	import { formatTime } from '$lib/page-reader/format-time';
 	import {
 		pageReader,
 		isReaderActive,
+		lockScroll,
 		retryPlayback,
 		seekPlayback,
 		setPlaybackRate,
@@ -50,6 +52,13 @@
 			pageReader.state.status === 'paused' ||
 			pageReader.state.status === 'loading'
 	);
+	const showFollow = $derived(
+		browser &&
+			transportReady &&
+			pageReader.state.hasTimings &&
+			!pageReader.scrollLocked &&
+			supportsCssHighlight()
+	);
 
 	const kickerLabel = $derived.by(() => {
 		if (isLoading) return 'Loading audio…';
@@ -74,9 +83,21 @@
 
 {#if browser && visible}
 	<div
-		class="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
+		data-reader-controls
+		class="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
 		aria-live="polite"
 	>
+		{#if showFollow && !exiting}
+			<button
+				type="button"
+				class="pointer-events-auto mb-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 bg-white/95 px-3.5 py-1.5 text-xs font-medium text-gray-800 shadow-md backdrop-blur-sm transition hover:border-primary-500 hover:text-primary-600 active:scale-95 dark:border-gray-700 dark:bg-gray-900/95 dark:text-gray-100 dark:hover:border-primary-500 dark:hover:text-primary-400"
+				aria-label="Follow along with highlighted sentence"
+				onclick={() => lockScroll()}
+			>
+				<LocateFixed class="h-3.5 w-3.5 text-primary-500" aria-hidden="true" />
+				Follow
+			</button>
+		{/if}
 		<div
 			class="pointer-events-auto w-full max-w-[480px] rounded-xl border border-gray-200 bg-white shadow-xl transition-all duration-200 dark:border-gray-700 dark:bg-gray-900 md:max-w-[540px] {exiting
 				? 'translate-y-4 opacity-0'

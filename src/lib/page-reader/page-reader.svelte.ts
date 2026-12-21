@@ -11,6 +11,7 @@ const INITIAL_STATE: ReaderState = {
   currentTime: 0,
   duration: 0,
   rate: 1,
+  hasTimings: false,
   error: null,
 };
 
@@ -35,6 +36,7 @@ function ensureEngine(): PageReaderEngine | null {
     pageReader.state.currentTime = next.currentTime;
     pageReader.state.duration = next.duration;
     pageReader.state.rate = next.rate;
+    pageReader.state.hasTimings = next.hasTimings;
     pageReader.state.error = next.error;
   });
   engine = instance;

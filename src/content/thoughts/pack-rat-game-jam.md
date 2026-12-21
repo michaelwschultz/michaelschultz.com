@@ -13,11 +13,11 @@ summary: >-
 atprotoRkey: 3mpwokmt4ssy3
 audio:
   url: >-
-    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/pack-rat-game-jam.2457f33f.mp3
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/pack-rat-game-jam.2e56f070.mp3
   timingsUrl: >-
-    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/pack-rat-game-jam.2457f33f.timings.json
-  duration: 252.3
-  voice: qwen3-ryan
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/pack-rat-game-jam.2e56f070.timings.json
+  duration: 167.8
+  voice: qwen3-clone-michael
 ---
 
 ## TLDR: go play the game! <iframe title="Play Pack Rat on itch.io" frameborder="0" src="https://itch.io/embed/2290024?dark=true" width="552" height="167"></iframe>

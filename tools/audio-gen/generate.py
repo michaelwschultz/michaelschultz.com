@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate pre-rendered MP3 audio + exact sentence timings for blog posts using Qwen3-TTS or F5-TTS."""
+"""Generate pre-rendered MP3 audio + exact sentence timings for blog posts using Qwen3-TTS."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 import torch
+from qwen_tts import Qwen3TTSModel
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 VOICES_DIR = SCRIPT_DIR / "voices"
@@ -38,6 +39,15 @@ BUILTIN_SPEAKERS = {
 DEFAULT_INSTRUCT = (
     "Warm, clear, natural conversational American English essay narration at a steady pace."
 )
+
+
+def pick_device() -> tuple[str, torch.dtype]:
+    if torch.cuda.is_available():
+        return "cuda:0", torch.bfloat16
+    mps = getattr(torch.backends, "mps", None)
+    if mps is not None and mps.is_available():
+        return "mps", torch.float32
+    return "cpu", torch.float32
 
 
 def trim_and_fade(
@@ -152,7 +162,6 @@ def find_voice_reference(voice: str, temp_dir: Path) -> tuple[Path, str]:
     ref_txt_path = VOICES_DIR / f"{voice}.txt"
     ref_text = ref_txt_path.read_text(encoding="utf-8").strip() if ref_txt_path.exists() else ""
 
-    # Normalize to clean 24 kHz mono PCM WAV so both Qwen3-TTS and F5-TTS read it identically.
     normalized_wav = temp_dir / f"{voice}.ref.wav"
     subprocess.run(
         [
@@ -176,18 +185,8 @@ def find_voice_reference(voice: str, temp_dir: Path) -> tuple[Path, str]:
     return normalized_wav, ref_text
 
 
-def pick_device() -> tuple[str, torch.dtype]:
-    if torch.cuda.is_available():
-        return "cuda:0", torch.bfloat16
-    mps = getattr(torch.backends, "mps", None)
-    if mps is not None and mps.is_available():
-        return "mps", torch.float32
-    return "cpu", torch.float32
-
-
-def load_qwen3_synthesizer(voice: str, instruct: str, temp_dir: Path):
-    from qwen_tts import Qwen3TTSModel
-
+def load_synthesizer(voice: str, instruct: str, temp_dir: Path):
+    """Return `(voice_label, synthesize_fn)` for either a built-in speaker or a local voice clone."""
     device, dtype = pick_device()
     print(f"[qwen3] Using device={device}, dtype={dtype}", flush=True)
 
@@ -245,46 +244,6 @@ def load_qwen3_synthesizer(voice: str, instruct: str, temp_dir: Path):
         return wavs[0], int(sr)
 
     return f"qwen3-clone-{normalized}", synth_clone
-
-
-def load_f5_synthesizer(voice: str, temp_dir: Path):
-    from f5_tts.api import F5TTS
-
-    raw_device, _dtype = pick_device()
-    device = "cuda" if raw_device.startswith("cuda") else raw_device
-    ref_wav, ref_text = find_voice_reference(voice, temp_dir)
-    if not ref_text:
-        print(
-            f"[f5] Note: {VOICES_DIR / f'{voice}.txt'} not found; F5-TTS will auto-transcribe the reference clip.",
-            flush=True,
-        )
-
-    print(f"[f5] Loading F5TTS_v1_Base on device={device} for voice '{voice}'...", flush=True)
-    model = F5TTS(model="F5TTS_v1_Base", device=device)
-
-    def synth_f5(text: str, seed: int) -> tuple[np.ndarray, int]:
-        wav, sr, _spec = model.infer(
-            ref_file=str(ref_wav),
-            ref_text=ref_text,
-            gen_text=text,
-            seed=seed,
-            nfe_step=32,
-            cfg_strength=2.0,
-            remove_silence=False,
-            show_info=lambda *_args, **_kwargs: None,
-        )
-        return np.asarray(wav, dtype=np.float32), int(sr)
-
-    return f"f5-{voice.strip().lower()}", synth_f5
-
-
-def load_synthesizer(engine: str, voice: str, instruct: str, temp_dir: Path):
-    normalized_engine = engine.strip().lower()
-    if normalized_engine == "qwen3":
-        return load_qwen3_synthesizer(voice, instruct, temp_dir)
-    if normalized_engine == "f5":
-        return load_f5_synthesizer(voice, temp_dir)
-    raise ValueError(f"Unsupported engine '{engine}'. Choose 'qwen3' or 'f5'.")
 
 
 def generate_one(
@@ -386,16 +345,15 @@ def generate_one(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate blog audio + sentence timings with Qwen3-TTS or F5-TTS")
+    parser = argparse.ArgumentParser(description="Generate blog audio + sentence timings with Qwen3-TTS")
     parser.add_argument("--input", type=Path, help="Input JSON from extract-thought-text.mjs")
     parser.add_argument("--out-mp3", type=Path, help="Output MP3 path")
     parser.add_argument("--out-timings", type=Path, help="Output timings JSON path")
     parser.add_argument("--batch", type=Path, help="Batch JSON array of {inputPath, mp3Path, timingsPath}")
-    parser.add_argument("--engine", default="qwen3", choices=["qwen3", "f5"], help="TTS engine (qwen3 or f5)")
     parser.add_argument("--voice", default="ryan", help="Built-in speaker (ryan, aiden) or voice clone name")
     parser.add_argument("--instruct", default="", help="Optional style instruction for built-in Qwen3 voices")
     parser.add_argument("--seed", type=int, default=42, help="Deterministic seed per sentence")
-    parser.add_argument("--max-sentences", type=int, default=None, help="Limit synthesis to first N sentences (for quick A/B tests)")
+    parser.add_argument("--max-sentences", type=int, default=None, help="Limit synthesis to first N sentences")
     args = parser.parse_args()
 
     jobs: list[tuple[Path, Path, Path]] = []
@@ -409,7 +367,7 @@ def main() -> None:
         parser.error("Provide either --batch or all of --input, --out-mp3, and --out-timings")
 
     with tempfile.TemporaryDirectory() as ref_tmp:
-        voice_label, synthesize = load_synthesizer(args.engine, args.voice, args.instruct, Path(ref_tmp))
+        voice_label, synthesize = load_synthesizer(args.voice, args.instruct, Path(ref_tmp))
         for input_path, out_mp3, out_timings in jobs:
             generate_one(
                 input_path,

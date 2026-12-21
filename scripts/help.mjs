@@ -50,11 +50,11 @@ const GROUPS = [
     ],
   },
   {
-    title: "Blog Audio (Qwen3-TTS / F5-TTS + Cloudflare R2)",
+    title: "Blog Audio (Qwen3-TTS + Cloudflare R2)",
     items: [
       {
         name: "audio:setup",
-        desc: "Install/sync the local Python audio-gen environment via `uv` (CUDA on Windows/Linux, MPS on macOS).",
+        desc: "Install/sync the local Python Qwen3-TTS environment via `uv` (CUDA on Windows/Linux, MPS on macOS).",
       },
       {
         name: "audio:setup-r2",
@@ -62,19 +62,14 @@ const GROUPS = [
       },
       {
         name: "audio:generate",
-        desc: "Synthesize MP3 + sentence timings for one or more posts, upload to R2, and update frontmatter.",
+        desc: "Synthesize MP3 + sentence timings for one or more posts (defaults to cloned `michael` voice if present, else `ryan`), upload to R2, and update frontmatter.",
         usage:
-          "pnpm audio:generate <slug...> [--engine qwen3|f5] [--voice ryan|aiden|michael] [--local] [--skip-upload] [--upload-only]",
+          "pnpm audio:generate <slug...> [--voice michael|ryan|aiden] [--local] [--skip-upload] [--upload-only]",
       },
       {
         name: "audio:generate-all",
         desc: "Batch-generate and upload audio for all published thoughts in a single GPU model load.",
-        usage: "pnpm audio:generate-all [--engine qwen3|f5] [--voice ryan|aiden|michael] [--local]",
-      },
-      {
-        name: "audio:compare",
-        desc: "Generate a short A/B sample comparing Qwen3-TTS vs F5-TTS using your voice clip and build a local HTML comparison page.",
-        usage: "pnpm audio:compare [slug] [--voice michael] [--sentences 8]",
+        usage: "pnpm audio:generate-all [--voice michael|ryan|aiden] [--local]",
       },
     ],
   },

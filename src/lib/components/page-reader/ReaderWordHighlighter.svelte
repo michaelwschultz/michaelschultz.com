@@ -60,6 +60,43 @@
 		lastBuild = 0;
 	}
 
+	function ensureMap(): HighlightMap | null {
+		const sentences = getSentences();
+		let map = mapRef;
+		if (map && sentences !== builtForRef) {
+			resetMap();
+			map = null;
+			clearWordHighlight();
+		}
+
+		if (!map) {
+			const now = Date.now();
+			if (now - lastBuild < BUILD_RETRY_MS) return null;
+			lastBuild = now;
+			if (sentences.length === 0) return null;
+			const built = buildHighlightMap(readerRoot, sentences);
+			if (matchedSentenceCount(built) === 0) return null;
+			mapRef = built;
+			builtForRef = sentences;
+			map = built;
+		}
+		return map;
+	}
+
+	function snapToCurrentSentence(): boolean {
+		const map = ensureMap();
+		const progress = getProgress();
+		if (!map || !progress) return false;
+		const run = map.sentenceTokens[progress.index];
+		if (!run) return false;
+		const range = rangeForSentence(map, run);
+		if (!range) return false;
+		lastSentence = progress.index;
+		setWordHighlight(range);
+		scrollWordIntoView(range, readerRoot);
+		return true;
+	}
+
 	$effect(() => {
 		if (!browser) return;
 		if (!isCurrent || isIdle) {
@@ -67,7 +104,17 @@
 			lastSentence = -1;
 			pendingSentence = -1;
 			pendingFrames = 0;
+			prevScrollLocked = pageReader.scrollLocked;
 		}
+	});
+
+	$effect(() => {
+		if (!browser || !isCurrent || isIdle || !supportsCssHighlight()) return;
+		const locked = pageReader.scrollLocked;
+		if (locked && !prevScrollLocked) {
+			forceScroll = !snapToCurrentSentence();
+		}
+		prevScrollLocked = locked;
 	});
 
 	$effect(() => {
@@ -80,31 +127,7 @@
 
 			if (!isCurrentThought(slug) || pageReader.state.status !== 'playing') return;
 
-			if (pageReader.scrollLocked && !prevScrollLocked) {
-				forceScroll = true;
-			}
-			prevScrollLocked = pageReader.scrollLocked;
-
-			const sentences = getSentences();
-			let map = mapRef;
-			if (map && sentences !== builtForRef) {
-				resetMap();
-				map = null;
-				clearWordHighlight();
-			}
-
-			if (!map) {
-				const now = Date.now();
-				if (now - lastBuild < BUILD_RETRY_MS) return;
-				lastBuild = now;
-				if (sentences.length === 0) return;
-				const built = buildHighlightMap(readerRoot, sentences);
-				if (matchedSentenceCount(built) === 0) return;
-				mapRef = built;
-				builtForRef = sentences;
-				map = built;
-			}
-
+			const map = ensureMap();
 			const progress = getProgress();
 			if (!progress || !map) return;
 			const run = map.sentenceTokens[progress.index];
@@ -166,18 +189,25 @@
 		}
 
 		const scrollers = articleScrollContainers(readerRoot);
-		const onUserIntent = () => unlockScroll();
-		const onPointerDown = () => {
+		const isInsideControls = (event: Event) =>
+			event.target instanceof Element && event.target.closest('[data-reader-controls]') !== null;
+		const onUserIntent = (event: Event) => {
+			if (isInsideControls(event)) return;
+			unlockScroll();
+		};
+		const onPointerDown = (event: PointerEvent) => {
+			if (isInsideControls(event)) return;
 			userPointerScroll = true;
 		};
 		const onPointerEnd = () => {
 			userPointerScroll = false;
 		};
 		const onScroll = () => {
-			if (userPointerScroll) onUserIntent();
+			if (userPointerScroll) unlockScroll();
 		};
 		const onKeyDown = (event: KeyboardEvent) => {
-			if (SCROLL_UNLOCK_KEYS.has(event.key)) onUserIntent();
+			if (isInsideControls(event)) return;
+			if (SCROLL_UNLOCK_KEYS.has(event.key)) unlockScroll();
 		};
 
 		for (const el of scrollers) {

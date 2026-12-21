@@ -13,11 +13,11 @@ summary: >-
 atprotoRkey: 3mpwokxck7kfg
 audio:
   url: >-
-    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/short-story-chapter-1.3fc5bfd4.mp3
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/short-story-chapter-1.ff0655f1.mp3
   timingsUrl: >-
-    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/short-story-chapter-1.3fc5bfd4.timings.json
-  duration: 178.4
-  voice: qwen3-ryan
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/short-story-chapter-1.ff0655f1.timings.json
+  duration: 121.6
+  voice: qwen3-clone-michael
 ---
 
 ## Chapter 1: The First Reading

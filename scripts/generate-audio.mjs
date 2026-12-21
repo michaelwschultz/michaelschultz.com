@@ -1,4 +1,11 @@
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +16,17 @@ import { hashFileShort, uploadThoughtAudio } from "./lib/upload-audio.mjs";
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tempAudioDir = join(rootDir, "temp", "audio");
 const audioGenDir = join(rootDir, "tools", "audio-gen");
+const voicesDir = join(audioGenDir, "voices");
+const AUDIO_EXTS = [".wav", ".flac", ".m4a", ".mp3", ".ogg", ".webm"];
+
+function defaultVoice() {
+  for (const ext of AUDIO_EXTS) {
+    if (existsSync(join(voicesDir, `michael${ext}`))) {
+      return "michael";
+    }
+  }
+  return "ryan";
+}
 
 function parseArgs(argv) {
   const options = {
@@ -17,8 +35,7 @@ function parseArgs(argv) {
     local: false,
     skipUpload: false,
     uploadOnly: false,
-    engine: "qwen3",
-    voice: "ryan",
+    voice: null,
     instruct: "",
     seed: 42,
     maxSentences: null,
@@ -37,8 +54,6 @@ function parseArgs(argv) {
       options.skipUpload = true;
     } else if (arg === "--upload-only") {
       options.uploadOnly = true;
-    } else if (arg === "--engine" && argv[i + 1]) {
-      options.engine = argv[++i];
     } else if (arg === "--voice" && argv[i + 1]) {
       options.voice = argv[++i];
     } else if (arg === "--instruct" && argv[i + 1]) {
@@ -55,6 +70,7 @@ function parseArgs(argv) {
     }
   }
 
+  options.voice ??= defaultVoice();
   return options;
 }
 
@@ -65,7 +81,7 @@ function listAllSlugs() {
     .sort();
 }
 
-function runPythonBatch({ batchPath, engine, voice, instruct, seed, maxSentences }) {
+function runPythonBatch({ batchPath, voice, instruct, seed, maxSentences }) {
   const args = [
     "run",
     "--project",
@@ -74,8 +90,6 @@ function runPythonBatch({ batchPath, engine, voice, instruct, seed, maxSentences
     join(audioGenDir, "generate.py"),
     "--batch",
     batchPath,
-    "--engine",
-    engine,
     "--voice",
     voice,
     "--seed",
@@ -93,6 +107,7 @@ function runPythonBatch({ batchPath, engine, voice, instruct, seed, maxSentences
     stdio: "inherit",
     cwd: rootDir,
     env: {
+      HF_HUB_DISABLE_SYMLINKS_WARNING: "1",
       ...process.env,
       PYTHONUNBUFFERED: "1",
     },
@@ -120,9 +135,9 @@ function main() {
 
   if (targetSlugs.length === 0) {
     console.error(
-      "Usage: pnpm audio:generate <slug...> [--voice ryan|aiden|<clone>] [--local] [--skip-upload] [--upload-only]",
+      "Usage: pnpm audio:generate <slug...> [--voice michael|ryan|aiden] [--local] [--skip-upload] [--upload-only]",
     );
-    console.error("       pnpm audio:generate --all [--voice ryan|aiden|<clone>] [--local]");
+    console.error("       pnpm audio:generate --all [--voice michael|ryan|aiden] [--local]");
     process.exit(1);
   }
 
@@ -179,12 +194,11 @@ function main() {
     );
 
     console.log(
-      `Generating audio for ${jobs.length} post(s) [engine=${options.engine}, voice=${options.voice}]: ${jobs.map((j) => j.slug).join(", ")}`,
+      `Generating audio for ${jobs.length} post(s) [voice=${options.voice}]: ${jobs.map((j) => j.slug).join(", ")}`,
     );
 
     runPythonBatch({
       batchPath,
-      engine: options.engine,
       voice: options.voice,
       instruct: options.instruct,
       seed: options.seed,

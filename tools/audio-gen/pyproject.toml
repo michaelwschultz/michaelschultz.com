@@ -1,14 +1,12 @@
 [project]
 name = "michaelschultz-audio-gen"
 version = "0.1.0"
-description = "Local GPU blog audio generator with Qwen3-TTS and F5-TTS (built-in voices and zero-shot voice cloning)"
+description = "Local GPU blog audio generator with Qwen3-TTS (built-in voices and zero-shot voice cloning)"
 requires-python = ">=3.11,<3.13"
 dependencies = [
   "torch>=2.5.0",
   "torchaudio>=2.5.0",
   "qwen-tts>=0.1.0",
-  "f5-tts>=1.1.0",
-  "pyarrow<21",
   "hf-xet>=1.0.0",
   "soundfile>=0.12.1",
   "numpy>=1.26.0",

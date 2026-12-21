@@ -23,6 +23,8 @@ export type PostMeta = {
   canonicalUrl?: string;
   atprotoRkey?: string;
   audio?: PostAudio;
+  /** Optional word/phrase pronunciation overrides used only during TTS generation. */
+  pronunciations?: Record<string, string>;
 };
 
 export type PostListItem = PostMeta & {

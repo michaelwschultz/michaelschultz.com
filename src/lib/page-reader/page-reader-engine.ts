@@ -14,6 +14,7 @@ export interface ReaderState {
   currentTime: number;
   duration: number;
   rate: number;
+  hasTimings: boolean;
   error: string | null;
 }
 
@@ -45,6 +46,7 @@ const INITIAL_STATE: ReaderState = {
   currentTime: 0,
   duration: 0,
   rate: 1,
+  hasTimings: false,
   error: null,
 };
 
@@ -260,13 +262,15 @@ export class PageReaderEngine {
         const sentences = Array.isArray(manifest.sentences) ? manifest.sentences : [];
         this.timings = sentences;
         this.sentences = sentences.map((item) => item.text);
+        const patch: Partial<ReaderState> = { hasTimings: sentences.length > 0 };
         if (
           this.state.duration <= 0 &&
           typeof manifest.duration === "number" &&
           manifest.duration > 0
         ) {
-          this.setState({ duration: manifest.duration });
+          patch.duration = manifest.duration;
         }
+        this.setState(patch);
       })
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -432,6 +436,7 @@ export class PageReaderEngine {
         isSameTrack && Number.isFinite(audio.duration) && audio.duration > 0
           ? audio.duration
           : track.duration,
+      hasTimings: isSameTrack ? this.timings.length > 0 : false,
       error: null,
     });
 

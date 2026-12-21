@@ -39,11 +39,18 @@ md.renderer.rules.image = (
   return `<figure class="md-figure">${img}<figcaption>${caption}</figcaption></figure>`;
 };
 
+/** Skip fenced/indented code blocks and standalone code-only paragraphs during read-aloud. */
+function markCodeBlocksSkip(html: string): string {
+  return html
+    .replace(/<pre\b(?![^>]*\bdata-reader-skip\b)/gi, "<pre data-reader-skip")
+    .replace(/<p>(\s*<code\b[^>]*>[\s\S]*?<\/code>\s*)<\/p>/gi, "<p data-reader-skip>$1</p>");
+}
+
 /** Standalone image paragraphs become block figures without an extra <p> wrapper. */
 function unwrapLoneFigureParagraphs(html: string): string {
   return html.replace(/<p>\s*(<figure class="md-figure">[\s\S]*?<\/figure>)\s*<\/p>/gi, "$1");
 }
 
 export function renderMarkdown(content: string): string {
-  return unwrapLoneFigureParagraphs(md.render(content));
+  return markCodeBlocksSkip(unwrapLoneFigureParagraphs(md.render(content)));
 }

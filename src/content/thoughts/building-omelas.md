@@ -14,11 +14,11 @@ summary: >-
   my own investment strategy.
 audio:
   url: >-
-    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/building-omelas.ee4c6034.mp3
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/building-omelas.27b1b020.mp3
   timingsUrl: >-
-    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/building-omelas.ee4c6034.timings.json
-  duration: 418.4
-  voice: qwen3-ryan
+    https://pub-183ceb7cbc164dff808bacc413e70a04.r2.dev/thoughts/building-omelas.27b1b020.timings.json
+  duration: 331.8
+  voice: qwen3-clone-michael
 ---
 
 ## TLDR: go poke around the app
